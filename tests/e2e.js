@@ -1,0 +1,148 @@
+const { chromium } = require('playwright');
+const assert = require('assert');
+const path = require('path');
+
+function solve(t) {
+  if (t.endsWith('²')) { const a = +t.slice(0, -1); return a * a; }
+  return Function('return ' + t.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'))();
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+  await page.clock.install();
+  await page.goto('file://' + path.join(__dirname, '../index.html'));
+
+  // Home
+  assert.ok(await page.isVisible('#v-home'));
+  assert.ok(!(await page.isVisible('#v-play')));
+  assert.strictEqual(await page.textContent('#h-streak'), '0');
+  await page.screenshot({ path: '/tmp/shot-home.png' });
+
+  // Empty report
+  await page.click('#btn-report');
+  assert.ok(await page.isVisible('#rep-empty'));
+  assert.ok(!(await page.isVisible('#rep-body')));
+  await page.click('#btn-home2');
+
+  // Play: 6 correct answers, level must rise 1 -> 3
+  await page.click('#btn-start');
+  assert.ok(await page.isVisible('#v-play'));
+  for (let i = 0; i < 6; i++) {
+    const t = await page.textContent('#p-problem');
+    const ans = String(solve(t));
+    const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    assert.ok(opts.includes(ans), 'answer not among options: ' + t + ' ' + opts);
+    if (i === 2) await page.screenshot({ path: '/tmp/shot-play.png' });
+    await page.click('#opt-' + opts.indexOf(ans));
+    assert.strictEqual(await page.textContent('#p-feedback'), 'To’g’ri');
+    await page.clock.runFor(350);
+  }
+  assert.strictEqual(await page.textContent('#p-level'), '3');
+  assert.strictEqual(await page.textContent('#p-correct'), '6');
+
+  // Two wrong answers: level drops to 2; double click must not count twice
+  for (let i = 0; i < 2; i++) {
+    const t = await page.textContent('#p-problem');
+    const ans = String(solve(t));
+    const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    const wrong = opts.findIndex(o => o !== ans);
+    await page.click('#opt-' + wrong);
+    await page.keyboard.press('1');
+    assert.ok((await page.textContent('#p-feedback')).startsWith('Xato'));
+    if (i === 0) await page.screenshot({ path: '/tmp/shot-wrong.png' });
+    await page.clock.runFor(950);
+  }
+  assert.strictEqual(await page.textContent('#p-level'), '2');
+
+  // Keyboard answer
+  {
+    const t = await page.textContent('#p-problem');
+    const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    await page.keyboard.press(String(opts.indexOf(String(solve(t))) + 1));
+    assert.strictEqual(await page.textContent('#p-correct'), '7');
+  }
+
+  // Let the timer run out
+  await page.clock.runFor(61000);
+  assert.ok(await page.isVisible('#v-result'), 'result view after timeout');
+  assert.strictEqual(await page.textContent('#r-score'), '7/9');
+  assert.strictEqual(await page.textContent('#r-acc'), '78%');
+  assert.strictEqual(await page.textContent('#r-level'), '3');
+  assert.strictEqual(await page.textContent('#r-streak'), '1 kun');
+  await page.screenshot({ path: '/tmp/shot-result.png' });
+
+  // Storage persisted, home updated after reload
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('tezhisob.v1')));
+  assert.strictEqual(stored.length, 1);
+  assert.strictEqual(stored[0].correct, 7);
+  await page.reload();
+  assert.strictEqual(await page.textContent('#h-streak'), '1');
+  assert.strictEqual(await page.textContent('#h-level'), '3');
+
+  // Second session stopped early with zero answers: must not be saved
+  await page.click('#btn-start');
+  await page.click('#btn-stop');
+  assert.strictEqual((await page.evaluate(() => JSON.parse(localStorage.getItem('tezhisob.v1')))).length, 1);
+  await page.click('#btn-home');
+
+  // Seed a week of history to see the report in a realistic state
+  await page.evaluate(() => {
+    const d = new Date(); const key = n => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); const m = x.getMonth() + 1, dd = x.getDate(); return x.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; };
+    localStorage.setItem('tezhisob.v1', JSON.stringify([
+      { date: key(5), correct: 8, total: 11, avgMs: 4600, level: 3, score: 160 },
+      { date: key(3), correct: 11, total: 13, avgMs: 4100, level: 4, score: 290 },
+      { date: key(2), correct: 12, total: 14, avgMs: 3700, level: 5, score: 410 },
+      { date: key(1), correct: 15, total: 16, avgMs: 3300, level: 6, score: 620 },
+      { date: key(0), correct: 14, total: 17, avgMs: 3100, level: 10, score: 600 }
+    ]));
+  });
+  await page.reload();
+  assert.strictEqual(await page.textContent('#h-streak'), '4');
+  await page.click('#btn-report');
+  assert.strictEqual(await page.textContent('#rep-days'), '5/7');
+  assert.strictEqual(await page.textContent('#rep-total'), '71');
+  assert.strictEqual(await page.textContent('#rep-acc'), '85%');
+  assert.strictEqual(await page.textContent('#rep-change'), '1,5 s tezroq');
+  assert.ok(!(await page.isVisible('#rep-copied')));
+  await page.screenshot({ path: '/tmp/shot-report.png', fullPage: true });
+
+  // No sideways scroll at phone width and at 320px
+  for (const w of [390, 320]) {
+    await page.setViewportSize({ width: w, height: 700 });
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(over <= 0, 'horizontal overflow at ' + w + ': ' + over);
+  }
+
+  // Dark theme, hardest level layout
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+  await page.click('#btn-home2');
+  await page.click('#btn-start');
+  // Reach level 10 through real play and check the long problem stays on one line
+  let seenLong = false;
+  for (let i = 0; i < 40 && !seenLong; i++) {
+    const t = await page.textContent('#p-problem');
+    if (t.length > 7) {
+      const h = await page.$eval('#p-problem', el => el.getBoundingClientRect().height);
+      const fits = await page.$eval('#p-problem', el => el.scrollWidth <= el.clientWidth);
+      assert.ok(h < 130 && fits, 'long problem wraps or overflows: ' + t + ' h=' + h);
+      seenLong = true; break;
+    }
+    const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    await page.click('#opt-' + opts.indexOf(String(solve(t))));
+    await page.clock.runFor(350);
+  }
+  assert.ok(seenLong, 'never saw a long problem');
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(over <= 0, 'overflow on long problem: ' + over);
+  await page.screenshot({ path: '/tmp/shot-dark.png' });
+
+  assert.deepStrictEqual(errors, []);
+  console.log('E2E OK');
+  await browser.close();
+})().catch(e => { console.error('E2E FAIL:', e.message); process.exit(1); });
