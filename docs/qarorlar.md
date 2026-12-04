@@ -6,3 +6,5 @@
 - 2026-12-04: Birinchi commit to'g'ridan-to'g'ri `main` ga. Sabab: repozitoriy bo'sh edi; keyingi o'zgarishlar alohida branch va pull request orqali.
 - 2026-12-04: Uchta o'yin qo'shildi: Mantiq zanjiri, Xotira, So'z o'yini. Asoschi qarori; kengash avval bitta o'yinni isbotlashni va Xotirani qo'shmaslikni tavsiya qilgan edi.
 - 2026-12-04: So'z o'yini anagramma shaklida (harflardan so'z topish). Sabab: javobning yagonaligini kod tekshira oladi, lug'at kerak emas. So'zlar ro'yxatini ona tili o'qituvchisi ko'rib chiqishi kerak.
+- 2026-12-04: Nom IQ KIDS (asoschi qarori). Mahsulot IQ o'sishini va'da qilmaydi; matnlarda faqat aniq ko'nikmalar aytiladi.
+- 2026-12-04: Uch til: o'zbek, rus, ingliz. Til Telegram sozlamasidan olinadi, bosh sahifada qo'lda almashtiriladi. So'z o'yinining har til uchun o'z so'zlar ro'yxati bor.

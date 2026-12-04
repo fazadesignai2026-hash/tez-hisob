@@ -160,8 +160,15 @@ function makeMemory(level, rng) {
 }
 
 // ---------- So'z o'yini: which word is made of these letters ----------
-var WORDS = ('bola olma anor uzum behi guruch tuxum asal osmon quyosh yulduz bulut yomg’ir shamol daryo dengiz o’rmon daraxt barg sigir echki tovuq mushuk quyon tulki bo’ri ayiq maymun ilon baliq burgut bulbul kapalak asalari chumoli shahar qishloq ko’cha bozor do’kon kasalxona kutubxona hovli mashina avtobus poyezd samolyot kema velosiped telefon kompyuter soat kalit sumka kiyim ko’ylak poyabzal qalpoq do’ppi qizil yashil sariq qora bahor hafta ertalab bugun ertaga do’st oila vatan harf hisob savol javob dars bilim kitob maktab daftar qalam o’quvchi o’qituvchi rassom shifokor haydovchi dehqon quruvchi oshpaz sportchi futbol shaxmat musiqa qo’shiq rasm ertak bayram navro’z mehmon sovg’a tabiat tuproq temir oltin kumush sabzi piyoz kartoshka bodring pomidor qovun tarvuz gilos deraza eshik').toUpperCase().split(' ');
-function wordTokens(w) {
+var WORDLISTS = {
+  uz: ('bola olma anor uzum behi guruch tuxum asal osmon quyosh yulduz bulut yomg’ir shamol daryo dengiz o’rmon daraxt barg sigir echki tovuq mushuk quyon tulki bo’ri ayiq maymun ilon baliq burgut bulbul kapalak asalari chumoli shahar qishloq ko’cha bozor do’kon kasalxona kutubxona hovli mashina avtobus poyezd samolyot kema velosiped telefon kompyuter soat kalit sumka kiyim ko’ylak poyabzal qalpoq do’ppi qizil yashil sariq qora bahor hafta ertalab bugun ertaga do’st oila vatan harf hisob savol javob dars bilim kitob maktab daftar qalam o’quvchi o’qituvchi rassom shifokor haydovchi dehqon quruvchi oshpaz sportchi futbol shaxmat musiqa qo’shiq rasm ertak bayram navro’z mehmon sovg’a tabiat tuproq temir oltin kumush sabzi piyoz kartoshka bodring pomidor qovun tarvuz gilos deraza eshik').toUpperCase().split(' '),
+  ru: ('рука нога вода небо море река гора лиса волк слон рыба зима лето окно стол стул хлеб друг брат книга школа ручка парта весна осень сахар город улица дождь ветер птица кошка арбуз вишня груша поезд семья дерево цветок солнце звезда облако собака лошадь корова яблоко машина ученик музыка футбол сестра самолет автобус телефон учитель тетрадь магазин картина шахматы подарок бабушка дедушка помидор морковь медведь бабочка воробей карандаш портфель компьютер библиотека больница праздник апельсин картошка велосипед будильник ласточка черепаха').toUpperCase().split(' '),
+  en: ('book door tree bird fish moon star rain snow wind hand milk cake bear lion wolf frog desk ball road apple bread water house chair table horse tiger mouse sheep river cloud plant green music clock train plane school pencil window garden flower orange banana monkey rabbit bridge winter summer spring friend mother father sister doctor farmer teacher student library kitchen morning evening holiday picture chicken dolphin giraffe penguin bicycle weather rainbow country elephant notebook computer football mountain umbrella sandwich hospital airplane calendar butterfly breakfast').toUpperCase().split(' ')
+};
+var WORDS = WORDLISTS.uz;
+// Uzbek treats O’, G’, SH and CH as single letters; other languages go letter by letter.
+function wordTokens(w, lang) {
+  if (lang && lang !== 'uz') return w.split('');
   var out = [], i = 0;
   while (i < w.length) {
     var c = w[i], nx = w[i + 1];
@@ -171,26 +178,29 @@ function wordTokens(w) {
   }
   return out;
 }
-function wordKey(w) { return wordTokens(w).slice().sort().join('|'); }
-var WORD_BUCKETS = (function () {
+function wordKey(w, lang) { return wordTokens(w, lang).slice().sort().join('|'); }
+function bucketWords(list, lang) {
   var b = {};
-  WORDS.forEach(function (w) { var n = Math.min(8, wordTokens(w).length); if (n >= 4) (b[n] = b[n] || []).push(w); });
+  list.forEach(function (w) { var n = Math.min(8, wordTokens(w, lang).length); if (n >= 4) (b[n] = b[n] || []).push(w); });
   return b;
-})();
-function makeWord(level, rng) {
+}
+var BUCKETS_BY_LANG = { uz: bucketWords(WORDLISTS.uz, 'uz'), ru: bucketWords(WORDLISTS.ru, 'ru'), en: bucketWords(WORDLISTS.en, 'en') };
+var WORD_BUCKETS = BUCKETS_BY_LANG.uz;
+function makeWord(level, rng, lang) {
   var size = [4, 4, 5, 5, 6, 6, 7, 7, 8, 8][level - 1];
-  var pool = WORD_BUCKETS[size];
+  if (!BUCKETS_BY_LANG[lang]) lang = 'uz';
+  var pool = BUCKETS_BY_LANG[lang][size];
   var answer = pool[rndInt(rng, 0, pool.length - 1)];
-  var key = wordKey(answer), toks = wordTokens(answer), sc = toks.slice(), tries = 0;
+  var key = wordKey(answer, lang), toks = wordTokens(answer, lang), sc = toks.slice(), tries = 0;
   do {
     for (var i = sc.length - 1; i > 0; i--) { var j = rndInt(rng, 0, i); var t = sc[i]; sc[i] = sc[j]; sc[j] = t; }
     tries++;
   } while (sc.join('') === toks.join('') && tries < 20);
   if (sc.join('') === toks.join('')) sc.reverse();
-  var others = pool.filter(function (w) { return w !== answer && wordKey(w) !== key; });
+  var others = pool.filter(function (w) { return w !== answer && wordKey(w, lang) !== key; });
   // prefer look-alikes: more shared letters first, with a little randomness
   others = others.map(function (w) {
-    var wt = wordTokens(w), shared = 0, rest = toks.slice();
+    var wt = wordTokens(w, lang), shared = 0, rest = toks.slice();
     wt.forEach(function (x) { var k = rest.indexOf(x); if (k !== -1) { shared++; rest.splice(k, 1); } });
     return { w: w, s: shared + rng() * 1.5 };
   }).sort(function (x, y) { return y.s - x.s; }).slice(0, 3).map(function (o) { return o.w; });
@@ -200,7 +210,7 @@ function makeWord(level, rng) {
 
 var GAMES = ['hisob', 'mantiq', 'xotira', 'soz'];
 // One entry point for every game. Options and answer are returned as strings.
-function genFor(game, level, rng) {
+function genFor(game, level, rng, lang) {
   rng = rng || Math.random;
   var lv = Math.max(1, Math.min(10, level)), q, i, j, t;
   if (game === 'hisob') { q = genQuestion(lv, rng); q.answer = String(q.answer); q.options = q.options.map(String); q.game = game; return q; }
@@ -214,11 +224,11 @@ function genFor(game, level, rng) {
     var n = 1; while (set.length < 4) { if (set.indexOf(p.answer + n) === -1) set.push(p.answer + n); n++; }
     q = { text: p.text, answer: String(p.answer), options: set.map(String) };
   } else if (game === 'xotira') { q = makeMemory(lv, rng); }
-  else { q = makeWord(lv, rng); }
+  else { q = makeWord(lv, rng, lang); }
   for (i = q.options.length - 1; i > 0; i--) { j = rndInt(rng, 0, i); t = q.options[i]; q.options[i] = q.options[j]; q.options[j] = t; }
   q.level = lv; q.game = game;
   return q;
 }
 function forGame(history, game) { return history.filter(function (s) { return (s.game || 'hisob') === game; }); }
 
-if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, WORDS: WORDS, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
+if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };

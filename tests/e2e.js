@@ -11,11 +11,18 @@ function solve(t) {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
-  const errors = [];
+  const errors = []; global.__errors = errors;
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+  await page.addInitScript(() => { try { if (!localStorage.getItem('tezhisob.lang')) localStorage.setItem('tezhisob.lang', 'uz'); } catch (e) {} });
   await page.clock.install();
-  await page.goto('file://' + path.join(__dirname, '../index.html'));
+  // Serve over http: localStorage on file:// pages is not reliably kept across reloads.
+  const html = require('fs').readFileSync(path.join(__dirname, '../index.html'));
+  const server = require('http').createServer((req, res) => { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(html); });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  await page.route(u => !u.href.startsWith('http://127.0.0.1'), route => route.abort());
+  await page.goto('http://127.0.0.1:' + server.address().port + '/');
+  await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
 
   // Home
   assert.ok(await page.isVisible('#v-home'));
@@ -80,7 +87,7 @@ function solve(t) {
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('tezhisob.v1')));
   assert.strictEqual(stored.length, 1);
   assert.strictEqual(stored[0].correct, 7);
-  await page.reload();
+  await page.reload(); await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
   assert.strictEqual(await page.textContent('#h-streak'), '1');
   assert.strictEqual(await page.textContent('#h-level'), '3');
 
@@ -101,7 +108,7 @@ function solve(t) {
       { date: key(0), correct: 14, total: 17, avgMs: 3100, level: 10, score: 600 }
     ]));
   });
-  await page.reload();
+  await page.reload(); await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
   assert.strictEqual(await page.textContent('#h-streak'), '4');
   await page.click('#btn-report');
   assert.strictEqual(await page.textContent('#rep-days'), '5/7');
@@ -144,9 +151,9 @@ function solve(t) {
 
 
   // ---- other games (fresh storage) ----
-  await page.evaluate(() => { localStorage.clear(); document.documentElement.removeAttribute('data-theme'); });
+  await page.evaluate(() => { localStorage.removeItem('tezhisob.v1'); document.documentElement.removeAttribute('data-theme'); });
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.reload();
+  await page.reload(); await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
   for (const game of ['mantiq', 'soz']) {
     await page.click('#game-' + game);
     assert.ok(await page.isVisible('#p-opts'), game + ' options visible');
@@ -207,7 +214,45 @@ function solve(t) {
   const over2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.ok(over2 <= 0, 'home overflow at 320: ' + over2);
 
+
+  // ---- languages ----
+  for (const [lg, re, name] of [['ru', /^[А-Я ]+$/, 'Слова'], ['en', /^[A-Z ]+$/, 'Words']]) {
+    await page.click('#lang-' + lg);
+    assert.strictEqual(await page.getAttribute('#lang-' + lg, 'aria-pressed'), 'true');
+    assert.strictEqual(await page.textContent('#game-soz b'), name);
+    const empty = await page.$$eval('[data-i18n]', els => els.filter(e => !e.textContent.trim() || e.textContent.includes('undefined')).length);
+    assert.strictEqual(empty, 0, lg + ': untranslated elements');
+    assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, lg + ' home overflow');
+    await page.screenshot({ path: '/tmp/shot-home-' + lg + '.png', fullPage: true });
+    await page.click('#game-soz');
+    for (let i = 0; i < 25; i++) {
+      const letters = await page.textContent('#p-problem');
+      assert.ok(re.test(letters), lg + ' letters: ' + letters);
+      const fit = await page.$$eval('#p-opts button, #p-problem', bs => bs.every(b => b.scrollWidth <= b.clientWidth + 1));
+      assert.ok(fit, lg + ' text overflows');
+      const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+      const key = s => s.replace(/ /g, '').split('').sort().join('');
+      await page.click('#opt-' + opts.findIndex(o => key(o) === key(letters)));
+      const fb = await page.textContent('#p-feedback');
+      assert.ok(fb === 'Верно' || fb === 'Correct', lg + ' feedback: ' + fb);
+      await page.clock.runFor(350);
+    }
+    assert.ok(+(await page.textContent('#p-level')) >= 8, lg + ' should reach the long words');
+    await page.screenshot({ path: '/tmp/shot-soz-' + lg + '.png' });
+    await page.click('#btn-stop');
+    assert.ok(!(await page.textContent('#r-line')).includes('{'));
+    await page.click('#btn-report2');
+    const empty2 = await page.$$eval('#v-report [data-i18n]', els => els.filter(e => !e.textContent.trim()).length);
+    assert.strictEqual(empty2, 0);
+    await page.click('#btn-home2');
+  }
+  await page.reload(); await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
+  assert.strictEqual(await page.getAttribute('#lang-en', 'aria-pressed'), 'true', 'language is remembered');
+  await page.click('#lang-uz');
+  assert.strictEqual(await page.textContent('#game-soz b'), 'So’z o’yini');
+
   assert.deepStrictEqual(errors, []);
   console.log('E2E OK');
   await browser.close();
-})().catch(e => { console.error('E2E FAIL:', e.message); process.exit(1); });
+  server.close();
+})().catch(e => { console.error('E2E FAIL:', e.stack.split('\n').slice(0,6).join('\n'), '\npage errors:', global.__errors); process.exit(1); });

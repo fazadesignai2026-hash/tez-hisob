@@ -86,4 +86,23 @@ for (const n of [4, 5, 6, 7, 8]) assert.ok(L.WORD_BUCKETS[n].length >= 6, 'too f
 assert.strictEqual(new Set(L.WORDS).size, L.WORDS.length, 'duplicate word');
 assert.deepStrictEqual(L.wordTokens('QO’SHIQ'), ['Q', 'O’', 'SH', 'I', 'Q']);
 assert.strictEqual(L.forGame([{ date: 'x' }, { date: 'y', game: 'soz' }], 'hisob').length, 1);
+
+// ---- word game in every language ----
+for (const lang of ['uz', 'ru', 'en']) {
+  assert.strictEqual(new Set(L.WORDLISTS[lang]).size, L.WORDLISTS[lang].length, 'duplicate word in ' + lang);
+  for (const n of [4, 5, 6, 7, 8]) assert.ok(L.BUCKETS_BY_LANG[lang][n].length >= 6, lang + ': too few words of length ' + n);
+  for (let lv = 1; lv <= 10; lv++) for (let i = 0; i < 1500; i++) {
+    const q = L.genFor('soz', lv, undefined, lang);
+    const key = q.text.split(' ').slice().sort().join('|');
+    assert.ok(L.WORDLISTS[lang].includes(q.answer), lang + ' answer not from its list');
+    assert.strictEqual(key, L.wordKey(q.answer, lang));
+    assert.strictEqual(q.options.filter(o => L.wordKey(o, lang) === key).length, 1, lang + ' ambiguous: ' + q.options);
+    assert.strictEqual(new Set(q.options).size, 4);
+    assert.notStrictEqual(q.text.replace(/ /g, ''), q.answer);
+  }
+}
+assert.ok(L.WORDLISTS.ru.every(w => /^[А-Я]+$/.test(w)), 'ru letters');
+assert.ok(L.WORDLISTS.en.every(w => /^[A-Z]+$/.test(w)), 'en letters');
+assert.ok(L.WORDLISTS.uz.every(w => /^[A-Z’]+$/.test(w)), 'uz letters');
+assert.deepStrictEqual(L.wordTokens('SCHOOL', 'en'), ['S', 'C', 'H', 'O', 'O', 'L']);
 console.log('OK', n, 'math questions and 80000 new-game questions checked');

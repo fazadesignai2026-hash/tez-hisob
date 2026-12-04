@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tez hisob o’yini</title>
+<title>IQ KIDS</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Rubik:wght@600;800&display=swap">
 <style>
@@ -78,6 +78,14 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 .games b { font-family: var(--font-display); font-weight: 800; font-size: 19px; }
 .games .eg { font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .games .lv { font-size: 13px; color: var(--muted); font-weight: 400; }
+.games .ds { font-size: 13px; color: var(--ink); font-weight: 400; line-height: 1.3; }
+.opts button { overflow-wrap: anywhere; }
+.opts button.tiny { font-size: 15px; padding: 28px 2px; }
+.problem.ask { font-size: 28px; padding: 44px 12px; }
+.topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.langs { display: flex; gap: 4px; flex: none; }
+.langs button { padding: 6px 9px; font-size: 13px; border-radius: 10px; }
+.langs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .seg button { padding: 10px 8px; font-size: 15px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -103,35 +111,42 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 <main>
 
 <section class="view" id="v-home">
-  <p class="muted small">Bepul sinov versiyasi · 11–17 yosh</p>
-  <h1>Tez hisob</h1>
-  <p>To’rtta o’yin, har biri 60 soniya. Qiyinlik javoblaringizga qarab o’zi moslashadi.</p>
+  <div class="topline">
+    <p class="muted small" data-i18n="tagline"></p>
+    <div class="langs" role="group" aria-label="Til / Язык / Language">
+      <button type="button" id="lang-uz" aria-pressed="false">UZ</button>
+      <button type="button" id="lang-ru" aria-pressed="false">RU</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+  <h1>IQ KIDS</h1>
+  <p data-i18n="intro"></p>
   <div class="stats">
-    <div class="stat streak"><b id="h-streak">0</b><span>kun ketma-ket</span></div>
-    <div class="stat"><b id="h-level">1</b><span>eng yuqori daraja</span></div>
-    <div class="stat"><b id="h-best">0</b><span>eng yaxshi ball</span></div>
+    <div class="stat streak"><b id="h-streak">0</b><span data-i18n="st_streak"></span></div>
+    <div class="stat"><b id="h-level">1</b><span data-i18n="st_level"></span></div>
+    <div class="stat"><b id="h-best">0</b><span data-i18n="st_best"></span></div>
   </div>
   <p class="muted" id="h-today"></p>
   <div class="actions">
     <div class="games">
-      <button type="button" id="game-hisob"><b>Tez hisob</b><span class="eg">7 × 8</span><span class="lv" id="lv-hisob">1-daraja</span></button>
-      <button type="button" id="game-mantiq"><b>Mantiq zanjiri</b><span class="eg">2, 4, 8, ?</span><span class="lv" id="lv-mantiq">1-daraja</span></button>
-      <button type="button" id="game-xotira"><b>Xotira</b><span class="eg">4 9 1 7</span><span class="lv" id="lv-xotira">1-daraja</span></button>
-      <button type="button" id="game-soz"><b>So’z o’yini</b><span class="eg">T B I K O</span><span class="lv" id="lv-soz">1-daraja</span></button>
+      <button type="button" id="game-hisob"><b data-i18n="g_hisob"></b><span class="eg">7 × 8</span><span class="ds" data-i18n="d_hisob"></span><span class="lv" id="lv-hisob"></span></button>
+      <button type="button" id="game-mantiq"><b data-i18n="g_mantiq"></b><span class="eg">2, 4, 8, ?</span><span class="ds" data-i18n="d_mantiq"></span><span class="lv" id="lv-mantiq"></span></button>
+      <button type="button" id="game-xotira"><b data-i18n="g_xotira"></b><span class="eg">4 9 1 7</span><span class="ds" data-i18n="d_xotira"></span><span class="lv" id="lv-xotira"></span></button>
+      <button type="button" id="game-soz"><b data-i18n="g_soz"></b><span class="eg" data-i18n="eg_soz"></span><span class="ds" data-i18n="d_soz"></span><span class="lv" id="lv-soz"></span></button>
     </div>
-    <button id="btn-report" type="button">Ota-ona uchun hisobot</button>
+    <button id="btn-report" type="button" data-i18n="report_btn"></button>
   </div>
-  <p class="muted small note">Ism, telefon yoki boshqa shaxsiy ma’lumot so’ralmaydi. Natijalar faqat shu qurilmada saqlanadi.</p>
+  <p class="muted small note" data-i18n="privacy"></p>
 </section>
 
 <section class="view" id="v-play" hidden>
   <div class="topbar">
-    <span>Daraja <b id="p-level">1</b></span>
-    <span><b id="p-time">60</b> s</span>
-    <span>To’g’ri <b id="p-correct">0</b></span>
+    <span><span data-i18n="level"></span> <b id="p-level">1</b></span>
+    <span><b id="p-time">60</b> <span data-i18n="sec"></span></span>
+    <span><span data-i18n="correct"></span> <b id="p-correct">0</b></span>
   </div>
   <div class="bar" aria-hidden="true"><i id="p-bar"></i></div>
-  <p class="muted small" id="p-hint">Misolni yeching</p>
+  <p class="muted small" id="p-hint"></p>
   <div class="problem" id="p-problem" aria-live="polite">7 × 8</div>
   <div class="opts" id="p-opts">
     <button type="button" id="opt-0">54</button>
@@ -140,61 +155,61 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     <button type="button" id="opt-3">48</button>
   </div>
   <p class="feedback" id="p-feedback" aria-live="polite"></p>
-  <button type="button" id="btn-stop">O’yinni to’xtatish</button>
+  <button type="button" id="btn-stop" data-i18n="stop"></button>
 </section>
 
 <section class="view" id="v-result" hidden>
-  <p class="muted small" id="r-game">Bugungi natija</p>
+  <p class="muted small" id="r-game"></p>
   <div class="card">
     <span class="big" id="r-score">0/0</span>
     <p id="r-line"></p>
   </div>
   <div class="card rows">
-    <div class="rowline"><span>Aniqlik</span><b id="r-acc">0%</b></div>
-    <div class="rowline"><span>Bitta to’g’ri javobga vaqt</span><b id="r-avg">0 s</b></div>
-    <div class="rowline"><span>Yetgan daraja</span><b id="r-level">1</b></div>
-    <div class="rowline"><span>Ball</span><b id="r-points">0</b></div>
-    <div class="rowline"><span>Seriya</span><b id="r-streak">0 kun</b></div>
+    <div class="rowline"><span data-i18n="r_acc"></span><b id="r-acc">0%</b></div>
+    <div class="rowline"><span data-i18n="r_avg"></span><b id="r-avg">0</b></div>
+    <div class="rowline"><span data-i18n="r_level"></span><b id="r-level">1</b></div>
+    <div class="rowline"><span data-i18n="r_points"></span><b id="r-points">0</b></div>
+    <div class="rowline"><span data-i18n="streak"></span><b id="r-streak">0</b></div>
   </div>
   <div class="actions">
-    <button class="primary" id="btn-again" type="button">Yana o’ynash</button>
-    <button id="btn-report2" type="button">Ota-ona uchun hisobot</button>
-    <button id="btn-home" type="button">Bosh sahifa</button>
+    <button class="primary" id="btn-again" type="button" data-i18n="again"></button>
+    <button id="btn-report2" type="button" data-i18n="report_btn"></button>
+    <button id="btn-home" type="button" data-i18n="home"></button>
   </div>
 </section>
 
 <section class="view" id="v-report" hidden>
-  <p class="muted small">Ota-ona uchun</p>
-  <h2>Oxirgi 7 kun</h2>
+  <p class="muted small" data-i18n="for_parents"></p>
+  <h2 data-i18n="last7"></h2>
   <div class="seg" id="rep-games">
-    <button type="button" id="rep-g-hisob" aria-pressed="true">Tez hisob</button>
-    <button type="button" id="rep-g-mantiq" aria-pressed="false">Mantiq zanjiri</button>
-    <button type="button" id="rep-g-xotira" aria-pressed="false">Xotira</button>
-    <button type="button" id="rep-g-soz" aria-pressed="false">So’z o’yini</button>
+    <button type="button" id="rep-g-hisob" aria-pressed="true" data-i18n="g_hisob"></button>
+    <button type="button" id="rep-g-mantiq" aria-pressed="false" data-i18n="g_mantiq"></button>
+    <button type="button" id="rep-g-xotira" aria-pressed="false" data-i18n="g_xotira"></button>
+    <button type="button" id="rep-g-soz" aria-pressed="false" data-i18n="g_soz"></button>
   </div>
-  <p id="rep-empty" class="card" hidden>Bu o’yin hali o’ynalmagan. Birinchi o’yindan keyin bu yerda natijalar ko’rinadi.</p>
+  <p id="rep-empty" class="card" hidden data-i18n="rep_empty"></p>
   <div id="rep-body" class="view">
     <div class="stats">
-      <div class="stat"><b id="rep-days">0/7</b><span>kun mashq qildi</span></div>
-      <div class="stat"><b id="rep-acc">0%</b><span>aniqlik</span></div>
-      <div class="stat"><b id="rep-total">0</b><span>savolga javob berdi</span></div>
+      <div class="stat"><b id="rep-days">0/7</b><span data-i18n="rep_days"></span></div>
+      <div class="stat"><b id="rep-acc">0%</b><span data-i18n="rep_acc"></span></div>
+      <div class="stat"><b id="rep-total">0</b><span data-i18n="rep_total"></span></div>
     </div>
     <div class="card">
-      <p><b>Kunlar bo’yicha to’g’ri javoblar</b></p>
+      <p><b data-i18n="rep_chart"></b></p>
       <div class="week" id="rep-week"></div>
     </div>
     <div class="card rows">
-      <div class="rowline"><span>Tezlik: birinchi o’yin</span><b id="rep-first">0 s</b></div>
-      <div class="rowline"><span>Tezlik: oxirgi o’yin</span><b id="rep-last">0 s</b></div>
-      <div class="rowline"><span>O’zgarish</span><b id="rep-change">0</b></div>
-      <div class="rowline"><span>Eng yuqori daraja (10 tadan)</span><b id="rep-level">1</b></div>
-      <div class="rowline"><span>Seriya</span><b id="rep-streak">0 kun</b></div>
+      <div class="rowline"><span data-i18n="rep_first"></span><b id="rep-first">0</b></div>
+      <div class="rowline"><span data-i18n="rep_last"></span><b id="rep-last">0</b></div>
+      <div class="rowline"><span data-i18n="rep_change"></span><b id="rep-change">0</b></div>
+      <div class="rowline"><span data-i18n="rep_level"></span><b id="rep-level">1</b></div>
+      <div class="rowline"><span data-i18n="streak"></span><b id="rep-streak">0</b></div>
     </div>
-    <p class="muted small">Tezlik bitta to’g’ri javobga ketgan o’rtacha vaqt. U kamaysa, farzandingiz tezroq javob beryapti. Daraja oshgan sari misollar qiyinlashadi, shuning uchun vaqt vaqtincha o’sishi mumkin.</p>
-    <button id="btn-copy" type="button">Hisobotni nusxalash</button>
+    <p class="muted small" data-i18n="rep_note"></p>
+    <button id="btn-copy" type="button" data-i18n="copy"></button>
     <p class="feedback" id="rep-copied" aria-live="polite"></p>
   </div>
-  <button id="btn-home2" type="button">Bosh sahifa</button>
+  <button id="btn-home2" type="button" data-i18n="home"></button>
 </section>
 
 </main>
@@ -361,8 +376,15 @@ function makeMemory(level, rng) {
 }
 
 // ---------- So'z o'yini: which word is made of these letters ----------
-var WORDS = ('bola olma anor uzum behi guruch tuxum asal osmon quyosh yulduz bulut yomg’ir shamol daryo dengiz o’rmon daraxt barg sigir echki tovuq mushuk quyon tulki bo’ri ayiq maymun ilon baliq burgut bulbul kapalak asalari chumoli shahar qishloq ko’cha bozor do’kon kasalxona kutubxona hovli mashina avtobus poyezd samolyot kema velosiped telefon kompyuter soat kalit sumka kiyim ko’ylak poyabzal qalpoq do’ppi qizil yashil sariq qora bahor hafta ertalab bugun ertaga do’st oila vatan harf hisob savol javob dars bilim kitob maktab daftar qalam o’quvchi o’qituvchi rassom shifokor haydovchi dehqon quruvchi oshpaz sportchi futbol shaxmat musiqa qo’shiq rasm ertak bayram navro’z mehmon sovg’a tabiat tuproq temir oltin kumush sabzi piyoz kartoshka bodring pomidor qovun tarvuz gilos deraza eshik').toUpperCase().split(' ');
-function wordTokens(w) {
+var WORDLISTS = {
+  uz: ('bola olma anor uzum behi guruch tuxum asal osmon quyosh yulduz bulut yomg’ir shamol daryo dengiz o’rmon daraxt barg sigir echki tovuq mushuk quyon tulki bo’ri ayiq maymun ilon baliq burgut bulbul kapalak asalari chumoli shahar qishloq ko’cha bozor do’kon kasalxona kutubxona hovli mashina avtobus poyezd samolyot kema velosiped telefon kompyuter soat kalit sumka kiyim ko’ylak poyabzal qalpoq do’ppi qizil yashil sariq qora bahor hafta ertalab bugun ertaga do’st oila vatan harf hisob savol javob dars bilim kitob maktab daftar qalam o’quvchi o’qituvchi rassom shifokor haydovchi dehqon quruvchi oshpaz sportchi futbol shaxmat musiqa qo’shiq rasm ertak bayram navro’z mehmon sovg’a tabiat tuproq temir oltin kumush sabzi piyoz kartoshka bodring pomidor qovun tarvuz gilos deraza eshik').toUpperCase().split(' '),
+  ru: ('рука нога вода небо море река гора лиса волк слон рыба зима лето окно стол стул хлеб друг брат книга школа ручка парта весна осень сахар город улица дождь ветер птица кошка арбуз вишня груша поезд семья дерево цветок солнце звезда облако собака лошадь корова яблоко машина ученик музыка футбол сестра самолет автобус телефон учитель тетрадь магазин картина шахматы подарок бабушка дедушка помидор морковь медведь бабочка воробей карандаш портфель компьютер библиотека больница праздник апельсин картошка велосипед будильник ласточка черепаха').toUpperCase().split(' '),
+  en: ('book door tree bird fish moon star rain snow wind hand milk cake bear lion wolf frog desk ball road apple bread water house chair table horse tiger mouse sheep river cloud plant green music clock train plane school pencil window garden flower orange banana monkey rabbit bridge winter summer spring friend mother father sister doctor farmer teacher student library kitchen morning evening holiday picture chicken dolphin giraffe penguin bicycle weather rainbow country elephant notebook computer football mountain umbrella sandwich hospital airplane calendar butterfly breakfast').toUpperCase().split(' ')
+};
+var WORDS = WORDLISTS.uz;
+// Uzbek treats O’, G’, SH and CH as single letters; other languages go letter by letter.
+function wordTokens(w, lang) {
+  if (lang && lang !== 'uz') return w.split('');
   var out = [], i = 0;
   while (i < w.length) {
     var c = w[i], nx = w[i + 1];
@@ -372,26 +394,29 @@ function wordTokens(w) {
   }
   return out;
 }
-function wordKey(w) { return wordTokens(w).slice().sort().join('|'); }
-var WORD_BUCKETS = (function () {
+function wordKey(w, lang) { return wordTokens(w, lang).slice().sort().join('|'); }
+function bucketWords(list, lang) {
   var b = {};
-  WORDS.forEach(function (w) { var n = Math.min(8, wordTokens(w).length); if (n >= 4) (b[n] = b[n] || []).push(w); });
+  list.forEach(function (w) { var n = Math.min(8, wordTokens(w, lang).length); if (n >= 4) (b[n] = b[n] || []).push(w); });
   return b;
-})();
-function makeWord(level, rng) {
+}
+var BUCKETS_BY_LANG = { uz: bucketWords(WORDLISTS.uz, 'uz'), ru: bucketWords(WORDLISTS.ru, 'ru'), en: bucketWords(WORDLISTS.en, 'en') };
+var WORD_BUCKETS = BUCKETS_BY_LANG.uz;
+function makeWord(level, rng, lang) {
   var size = [4, 4, 5, 5, 6, 6, 7, 7, 8, 8][level - 1];
-  var pool = WORD_BUCKETS[size];
+  if (!BUCKETS_BY_LANG[lang]) lang = 'uz';
+  var pool = BUCKETS_BY_LANG[lang][size];
   var answer = pool[rndInt(rng, 0, pool.length - 1)];
-  var key = wordKey(answer), toks = wordTokens(answer), sc = toks.slice(), tries = 0;
+  var key = wordKey(answer, lang), toks = wordTokens(answer, lang), sc = toks.slice(), tries = 0;
   do {
     for (var i = sc.length - 1; i > 0; i--) { var j = rndInt(rng, 0, i); var t = sc[i]; sc[i] = sc[j]; sc[j] = t; }
     tries++;
   } while (sc.join('') === toks.join('') && tries < 20);
   if (sc.join('') === toks.join('')) sc.reverse();
-  var others = pool.filter(function (w) { return w !== answer && wordKey(w) !== key; });
+  var others = pool.filter(function (w) { return w !== answer && wordKey(w, lang) !== key; });
   // prefer look-alikes: more shared letters first, with a little randomness
   others = others.map(function (w) {
-    var wt = wordTokens(w), shared = 0, rest = toks.slice();
+    var wt = wordTokens(w, lang), shared = 0, rest = toks.slice();
     wt.forEach(function (x) { var k = rest.indexOf(x); if (k !== -1) { shared++; rest.splice(k, 1); } });
     return { w: w, s: shared + rng() * 1.5 };
   }).sort(function (x, y) { return y.s - x.s; }).slice(0, 3).map(function (o) { return o.w; });
@@ -401,7 +426,7 @@ function makeWord(level, rng) {
 
 var GAMES = ['hisob', 'mantiq', 'xotira', 'soz'];
 // One entry point for every game. Options and answer are returned as strings.
-function genFor(game, level, rng) {
+function genFor(game, level, rng, lang) {
   rng = rng || Math.random;
   var lv = Math.max(1, Math.min(10, level)), q, i, j, t;
   if (game === 'hisob') { q = genQuestion(lv, rng); q.answer = String(q.answer); q.options = q.options.map(String); q.game = game; return q; }
@@ -415,21 +440,112 @@ function genFor(game, level, rng) {
     var n = 1; while (set.length < 4) { if (set.indexOf(p.answer + n) === -1) set.push(p.answer + n); n++; }
     q = { text: p.text, answer: String(p.answer), options: set.map(String) };
   } else if (game === 'xotira') { q = makeMemory(lv, rng); }
-  else { q = makeWord(lv, rng); }
+  else { q = makeWord(lv, rng, lang); }
   for (i = q.options.length - 1; i > 0; i--) { j = rndInt(rng, 0, i); t = q.options[i]; q.options[i] = q.options[j]; q.options[j] = t; }
   q.level = lv; q.game = game;
   return q;
 }
 function forGame(history, game) { return history.filter(function (s) { return (s.game || 'hisob') === game; }); }
 
-if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, WORDS: WORDS, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
+if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
 
 </script>
 <script>
 (function () {
-  var KEY = 'tezhisob.v1';
+  var KEY = 'tezhisob.v1', LANG_KEY = 'tezhisob.lang';
   var ROUND_MS = 60000;
-  var mem = [];
+  var T = {
+    uz: {
+      tagline: 'Bepul sinov versiyasi · 11–17 yosh',
+      intro: 'Kuniga 5 daqiqa aql mashqi. To’rtta qisqa o’yin: hisob, mantiq, xotira va so’z. Har biri 60 soniya davom etadi, qiyinlik javoblaringizga qarab o’zi moslashadi.',
+      st_streak: 'kun ketma-ket', st_level: 'eng yuqori daraja', st_best: 'eng yaxshi ball',
+      today_done: 'Bugungi mashq bajarildi. Yana o’ynasangiz ham bo’ladi.', today_keep: 'Seriyani saqlash uchun bugun bir marta o’ynang.', today_first: 'Bugungi birinchi o’yiningizni boshlang.',
+      g_hisob: 'Tez hisob', g_mantiq: 'Mantiq zanjiri', g_xotira: 'Xotira', g_soz: 'So’z o’yini',
+      d_hisob: 'Misollarni tez yeching', d_mantiq: 'Keyingi sonni toping', d_xotira: 'Sonlarni eslab qoling', d_soz: 'Harflardan so’z toping', eg_soz: 'T B I K O',
+      lv_top: 'eng yuqori: {n}-daraja', lv_none: 'hali o’ynalmagan',
+      report_btn: 'Ota-ona uchun hisobot', privacy: 'Ism, telefon yoki boshqa shaxsiy ma’lumot so’ralmaydi. Natijalar faqat shu qurilmada saqlanadi.',
+      level: 'Daraja', sec: 's', correct: 'To’g’ri',
+      h_hisob: 'Misolni yeching', h_mantiq: 'Keyingi sonni toping', h_xotira: 'Sonni eslab qoling', h_soz: 'Bu harflardan qaysi so’z chiqadi?', h_pick: 'To’g’ri variantni tanlang',
+      ask_memory: 'Qaysi son edi?', fb_ok: 'To’g’ri', fb_no: 'Xato. To’g’ri javob: {a}', stop: 'O’yinni to’xtatish',
+      r_title: '{g} · bugungi natija', r_none: 'Bu safar javob berilmadi, natija saqlanmadi.', r_all: 'Hammasi to’g’ri.', r_some: '{t} ta savoldan {c} tasi to’g’ri.',
+      r_acc: 'Aniqlik', r_avg: 'Bitta to’g’ri javobga vaqt', r_level: 'Yetgan daraja', r_points: 'Ball', streak: 'Seriya', days: '{n} kun',
+      again: 'Yana o’ynash', home: 'Bosh sahifa',
+      for_parents: 'Ota-ona uchun', last7: 'Oxirgi 7 kun', rep_empty: 'Bu o’yin hali o’ynalmagan. Birinchi o’yindan keyin bu yerda natijalar ko’rinadi.',
+      rep_days: 'kun mashq qildi', rep_acc: 'aniqlik', rep_total: 'savolga javob berdi', rep_chart: 'Kunlar bo’yicha to’g’ri javoblar',
+      rep_first: 'Tezlik: birinchi o’yin', rep_last: 'Tezlik: oxirgi o’yin', rep_change: 'O’zgarish', rep_level: 'Eng yuqori daraja (10 tadan)',
+      ch_same: 'o’zgarmadi', ch_faster: '{x} tezroq', ch_slower: '{x} sekinroq', ch_need: 'kamida 2 o’yin kerak',
+      rep_note: 'Tezlik bitta to’g’ri javobga ketgan o’rtacha vaqt. U kamaysa, farzandingiz tezroq javob beryapti. Daraja oshgan sari savollar qiyinlashadi, shuning uchun vaqt vaqtincha o’sishi mumkin.',
+      copy: 'Hisobotni nusxalash', copied: 'Nusxalandi. Endi xabarga qo’yib yuborish mumkin.', copy_fail: 'Nusxalab bo’lmadi. Ekranni rasmga olib yuboring.',
+      tx_title: '{g}: oxirgi 7 kun', tx_days: 'Mashq qilgan kunlar: {d}/7', tx_total: 'Javoblar: {n}, aniqlik: {a}', tx_speed: 'Tezlik (bitta to’g’ri javob): {f} → {l}', tx_level: 'Eng yuqori daraja: {n}/10, seriya: {s}',
+      wd: ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'], dec: ','
+    },
+    ru: {
+      tagline: 'Бесплатная пробная версия · 11–17 лет',
+      intro: '5 минут тренировки ума в день. Четыре коротких игры: счёт, логика, память и слова. Каждая длится 60 секунд, сложность подстраивается под ваши ответы.',
+      st_streak: 'дней подряд', st_level: 'высший уровень', st_best: 'лучший счёт',
+      today_done: 'Сегодняшняя тренировка выполнена. Можно сыграть ещё.', today_keep: 'Сыграйте сегодня один раз, чтобы сохранить серию.', today_first: 'Начните первую игру на сегодня.',
+      g_hisob: 'Быстрый счёт', g_mantiq: 'Логическая цепочка', g_xotira: 'Память', g_soz: 'Слова',
+      d_hisob: 'Решайте примеры на скорость', d_mantiq: 'Найдите следующее число', d_xotira: 'Запомните числа', d_soz: 'Соберите слово из букв', eg_soz: 'Г А К Н И',
+      lv_top: 'рекорд: уровень {n}', lv_none: 'ещё не играли',
+      report_btn: 'Отчёт для родителей', privacy: 'Имя, телефон и другие личные данные не запрашиваются. Результаты хранятся только на этом устройстве.',
+      level: 'Уровень', sec: 'с', correct: 'Верно',
+      h_hisob: 'Решите пример', h_mantiq: 'Найдите следующее число', h_xotira: 'Запомните число', h_soz: 'Какое слово получится из этих букв?', h_pick: 'Выберите правильный вариант',
+      ask_memory: 'Какое было число?', fb_ok: 'Верно', fb_no: 'Неверно. Правильный ответ: {a}', stop: 'Остановить игру',
+      r_title: '{g} · результат за сегодня', r_none: 'В этот раз ответов не было, результат не сохранён.', r_all: 'Всё верно.', r_some: 'Верно {c} из {t}.',
+      r_acc: 'Точность', r_avg: 'Время на один верный ответ', r_level: 'Достигнутый уровень', r_points: 'Очки', streak: 'Серия', days: '{n} дн.',
+      again: 'Сыграть ещё', home: 'На главную',
+      for_parents: 'Для родителей', last7: 'Последние 7 дней', rep_empty: 'В эту игру ещё не играли. После первой игры здесь появятся результаты.',
+      rep_days: 'дней с тренировкой', rep_acc: 'точность', rep_total: 'ответов', rep_chart: 'Верные ответы по дням',
+      rep_first: 'Скорость: первая игра', rep_last: 'Скорость: последняя игра', rep_change: 'Изменение', rep_level: 'Высший уровень (из 10)',
+      ch_same: 'без изменений', ch_faster: 'быстрее на {x}', ch_slower: 'медленнее на {x}', ch_need: 'нужно минимум 2 игры',
+      rep_note: 'Скорость показывает среднее время на один верный ответ. Если оно уменьшается, ребёнок отвечает быстрее. С ростом уровня задания усложняются, поэтому время может временно вырасти.',
+      copy: 'Скопировать отчёт', copied: 'Скопировано. Теперь можно вставить в сообщение.', copy_fail: 'Не удалось скопировать. Сделайте снимок экрана.',
+      tx_title: '{g}: последние 7 дней', tx_days: 'Дней с тренировкой: {d}/7', tx_total: 'Ответов: {n}, точность: {a}', tx_speed: 'Скорость (один верный ответ): {f} → {l}', tx_level: 'Высший уровень: {n}/10, серия: {s}',
+      wd: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], dec: ','
+    },
+    en: {
+      tagline: 'Free trial version · ages 11–17',
+      intro: 'Five minutes of brain practice a day. Four short games: math, logic, memory and words. Each one lasts 60 seconds, and the difficulty adjusts to your answers.',
+      st_streak: 'days in a row', st_level: 'top level', st_best: 'best score',
+      today_done: 'Today’s practice is done. You can play again.', today_keep: 'Play once today to keep your streak.', today_first: 'Start your first game of the day.',
+      g_hisob: 'Quick math', g_mantiq: 'Number chain', g_xotira: 'Memory', g_soz: 'Words',
+      d_hisob: 'Solve sums against the clock', d_mantiq: 'Find the next number', d_xotira: 'Remember the digits', d_soz: 'Unscramble the letters', eg_soz: 'K O B O',
+      lv_top: 'best: level {n}', lv_none: 'not played yet',
+      report_btn: 'Report for parents', privacy: 'No name, phone number or other personal data is asked for. Results are stored only on this device.',
+      level: 'Level', sec: 's', correct: 'Correct',
+      h_hisob: 'Solve it', h_mantiq: 'Find the next number', h_xotira: 'Remember this number', h_soz: 'Which word do these letters make?', h_pick: 'Pick the right one',
+      ask_memory: 'Which number was it?', fb_ok: 'Correct', fb_no: 'Wrong. The answer is {a}', stop: 'Stop the game',
+      r_title: '{g} · today’s result', r_none: 'No answers this time, so nothing was saved.', r_all: 'All correct.', r_some: '{c} of {t} correct.',
+      r_acc: 'Accuracy', r_avg: 'Time per correct answer', r_level: 'Level reached', r_points: 'Score', streak: 'Streak', days: '{n} d',
+      again: 'Play again', home: 'Home',
+      for_parents: 'For parents', last7: 'Last 7 days', rep_empty: 'This game has not been played yet. Results appear here after the first game.',
+      rep_days: 'days practised', rep_acc: 'accuracy', rep_total: 'answers', rep_chart: 'Correct answers by day',
+      rep_first: 'Speed: first game', rep_last: 'Speed: latest game', rep_change: 'Change', rep_level: 'Top level (of 10)',
+      ch_same: 'no change', ch_faster: '{x} faster', ch_slower: '{x} slower', ch_need: 'needs at least 2 games',
+      rep_note: 'Speed is the average time per correct answer. If it goes down, your child is answering faster. Questions get harder as the level rises, so the time can go up for a while.',
+      copy: 'Copy the report', copied: 'Copied. You can paste it into a message.', copy_fail: 'Could not copy. Take a screenshot instead.',
+      tx_title: '{g}: last 7 days', tx_days: 'Days practised: {d}/7', tx_total: 'Answers: {n}, accuracy: {a}', tx_speed: 'Speed (per correct answer): {f} → {l}', tx_level: 'Top level: {n}/10, streak: {s}',
+      wd: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], dec: '.'
+    }
+  };
+  var LANGS = ['uz', 'ru', 'en'];
+  var mem = [], memLang = null;
+  function pickLang() {
+    var saved = null;
+    try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+    if (LANGS.indexOf(saved) !== -1) return saved;
+    var code = '';
+    try { code = window.Telegram.WebApp.initDataUnsafe.user.language_code || ''; } catch (e) {}
+    if (!code) code = (navigator.language || '');
+    code = code.toLowerCase().slice(0, 2);
+    return LANGS.indexOf(code) !== -1 ? code : 'uz';
+  }
+  var lang = pickLang();
+  function t(k, vars) {
+    var s = T[lang][k];
+    if (vars) Object.keys(vars).forEach(function (v) { s = s.split('{' + v + '}').join(vars[v]); });
+    return s;
+  }
   function loadHistory() {
     try { var raw = localStorage.getItem(KEY); if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) return a; } } catch (e) {}
     return mem;
@@ -439,21 +555,23 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     try { localStorage.setItem(KEY, JSON.stringify(h.slice(-400))); } catch (e) {}
   }
   function $(id) { return document.getElementById(id); }
+  var view = 'home';
   function show(name) {
+    view = name;
     ['home', 'play', 'result', 'report'].forEach(function (v) { $('v-' + v).hidden = v !== name; });
     window.scrollTo(0, 0);
   }
-  function sec(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; }
+  function sec(ms) { return (ms / 1000).toFixed(1).replace('.', T[lang].dec) + ' ' + t('sec'); }
   function today() { return dayKey(new Date()); }
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    var els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i18n'));
+    LANGS.forEach(function (l) { $('lang-' + l).setAttribute('aria-pressed', l === lang ? 'true' : 'false'); });
+  }
 
-  var INFO = {
-    hisob: { name: 'Tez hisob', hint: 'Misolni yeching' },
-    mantiq: { name: 'Mantiq zanjiri', hint: 'Keyingi sonni toping' },
-    xotira: { name: 'Xotira', hint: 'Sonni eslab qoling' },
-    soz: { name: 'So’z o’yini', hint: 'Bu harflardan qaysi so’z chiqadi?' }
-  };
   var history = loadHistory();
-  var g = null, timer = null, lastGame = 'hisob', repGame = null;
+  var g = null, timer = null, lastGame = 'hisob', repGame = null, lastResult = null;
 
   function renderHome() {
     var s = summarize(history, today());
@@ -461,15 +579,13 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     history.forEach(function (x) { if (x.score > best) best = x.score; });
     $('h-streak').textContent = s.streak;
     $('h-level').textContent = s.bestLevel || 1;
+    $('h-best').textContent = best;
     GAMES.forEach(function (k) {
       var top = 0; forGame(history, k).forEach(function (x) { if (x.level > top) top = x.level; });
-      $('lv-' + k).textContent = top ? 'eng yuqori: ' + top + '-daraja' : 'hali o’ynalmagan';
+      $('lv-' + k).textContent = top ? t('lv_top', { n: top }) : t('lv_none');
     });
-    $('h-best').textContent = best;
     var playedToday = history.some(function (x) { return x.date === today(); });
-    $('h-today').textContent = playedToday
-      ? 'Bugungi mashq bajarildi. Yana o’ynasangiz ham bo’ladi.'
-      : (s.streak > 0 ? 'Seriyani saqlash uchun bugun bir marta o’ynang.' : 'Bugungi birinchi o’yiningizni boshlang.');
+    $('h-today').textContent = playedToday ? t('today_done') : (s.streak > 0 ? t('today_keep') : t('today_first'));
     show('home');
   }
 
@@ -494,6 +610,7 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
   }
 
   function sizeClass(text) { return text.length > 13 ? 'problem xlong' : (text.length > 7 ? 'problem long' : 'problem'); }
+  function optClass(text) { return text.length > 8 ? 'tiny' : (text.length > 6 ? 'small' : ''); }
 
   function showOptions() {
     g.qStart = performance.now();
@@ -502,18 +619,18 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
   }
 
   function nextQuestion() {
-    var q = genFor(g.game, g.level);
+    var q = genFor(g.game, g.level, undefined, lang);
     g.q = q;
     g.locked = true;
     $('p-problem').textContent = q.text;
     $('p-problem').className = sizeClass(q.text);
-    $('p-hint').textContent = INFO[g.game].hint;
+    $('p-hint').textContent = t('h_' + g.game);
     $('p-level').textContent = g.level;
     $('p-correct').textContent = g.correct;
     for (var i = 0; i < 4; i++) {
       var b = $('opt-' + i);
       b.textContent = q.options[i];
-      b.className = q.options[i].length > 6 ? 'small' : '';
+      b.className = optClass(q.options[i]);
       b.disabled = false;
     }
     if (q.memorize) {
@@ -521,9 +638,9 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
       $('p-opts').style.visibility = 'hidden';
       setTimeout(function () {
         if (!g || g.q !== q) return;
-        $('p-problem').textContent = 'Qaysi son edi?';
-        $('p-problem').className = 'problem long';
-        $('p-hint').textContent = 'To’g’ri variantni tanlang';
+        $('p-problem').textContent = t('ask_memory');
+        $('p-problem').className = 'problem ask';
+        $('p-hint').textContent = t('h_pick');
         showOptions();
       }, q.showMs);
     } else {
@@ -542,12 +659,12 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
       g.correct++; g.correctMs += now - g.qStart; g.score += 10 * g.level;
       g.correctRun++; g.wrongRun = 0;
       $('opt-' + i).classList.add('ok');
-      fb.textContent = 'To’g’ri'; fb.className = 'feedback ok';
+      fb.textContent = t('fb_ok'); fb.className = 'feedback ok';
     } else {
       g.wrongRun++; g.correctRun = 0;
       $('opt-' + i).classList.add('no');
       $('opt-' + g.q.options.indexOf(g.q.answer)).classList.add('ok');
-      fb.textContent = 'Xato. To’g’ri javob: ' + g.q.answer; fb.className = 'feedback no';
+      fb.textContent = t('fb_no', { a: g.q.answer }); fb.className = 'feedback no';
     }
     var n = nextLevel(g.level, g.correctRun, g.wrongRun);
     g.level = n.level; g.correctRun = n.correctRun; g.wrongRun = n.wrongRun;
@@ -568,25 +685,30 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
   function finish() {
     clearInterval(timer);
     var s = g; g = null;
+    if (!s) return;
     if (s.total > 0) {
       history = history.concat([{ game: s.game, date: today(), correct: s.correct, total: s.total, avgMs: s.correct ? Math.round(s.correctMs / s.correct) : 0, level: s.topLevel, score: s.score }]);
       saveHistory(history);
     }
-    var streak = streakDays(history, today());
     $('p-opts').style.visibility = 'visible';
-    $('r-game').textContent = INFO[s.game].name + ' · bugungi natija';
+    lastResult = s;
+    renderResult();
+  }
+
+  function renderResult() {
+    var s = lastResult;
+    if (!s) { renderHome(); return; }
+    $('r-game').textContent = t('r_title', { g: t('g_' + s.game) });
     $('r-score').textContent = s.correct + '/' + s.total;
-    $('r-line').textContent = s.total === 0 ? 'Bu safar javob berilmadi, natija saqlanmadi.'
-      : (s.correct === s.total ? 'Hammasi to’g’ri.' : s.total + ' ta misoldan ' + s.correct + ' tasi to’g’ri.');
+    $('r-line').textContent = s.total === 0 ? t('r_none') : (s.correct === s.total ? t('r_all') : t('r_some', { c: s.correct, t: s.total }));
     $('r-acc').textContent = s.total ? Math.round(100 * s.correct / s.total) + '%' : '–';
     $('r-avg').textContent = s.correct ? sec(s.correctMs / s.correct) : '–';
     $('r-level').textContent = s.topLevel;
     $('r-points').textContent = s.score;
-    $('r-streak').textContent = streak + ' kun';
+    $('r-streak').textContent = t('days', { n: streakDays(history, today()) });
     show('result');
   }
 
-  var WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
   function renderReport(game) {
     if (typeof game === 'string') repGame = game;
     if (!repGame) repGame = history.length ? (history[history.length - 1].game || 'hisob') : 'hisob';
@@ -606,7 +728,7 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
       week.textContent = '';
       s.days.forEach(function (d) {
         var p = d.date.split('-');
-        var wd = WEEKDAYS[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
+        var wd = T[lang].wd[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
         var col = document.createElement('div');
         var num = document.createElement('span'); num.textContent = d.sessions ? d.correct : '';
         var bar = document.createElement('i');
@@ -620,28 +742,36 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
       var ch = '–';
       if (s.firstAvgMs && s.lastAvgMs && s.sessionsAll > 1) {
         var diff = s.lastAvgMs - s.firstAvgMs;
-        ch = Math.abs(diff) < 50 ? 'o’zgarmadi' : (diff < 0 ? sec(-diff) + ' tezroq' : sec(diff) + ' sekinroq');
-      } else if (s.sessionsAll === 1) { ch = 'kamida 2 o’yin kerak'; }
+        ch = Math.abs(diff) < 50 ? t('ch_same') : (diff < 0 ? t('ch_faster', { x: sec(-diff) }) : t('ch_slower', { x: sec(diff) }));
+      } else if (s.sessionsAll === 1) { ch = t('ch_need'); }
       $('rep-change').textContent = ch;
       $('rep-level').textContent = s.bestLevel;
-      $('rep-streak').textContent = s.streak + ' kun';
+      $('rep-streak').textContent = t('days', { n: s.streak });
     }
     show('report');
   }
 
   function reportText() {
-    var s = summarize(forGame(history, repGame || 'hisob'), today());
-    return INFO[repGame || 'hisob'].name + ': oxirgi 7 kun\n'
-      + 'Mashq qilgan kunlar: ' + s.daysPlayed + '/7\n'
-      + 'Yechilgan misollar: ' + s.total + ', aniqlik: ' + (s.accuracy === null ? '–' : s.accuracy + '%') + '\n'
-      + 'Tezlik (bitta to’g’ri javob): ' + (s.firstAvgMs ? sec(s.firstAvgMs) : '–') + ' → ' + (s.lastAvgMs ? sec(s.lastAvgMs) : '–') + '\n'
-      + 'Eng yuqori daraja: ' + s.bestLevel + '/10, seriya: ' + s.streak + ' kun';
+    var k = repGame || 'hisob';
+    var s = summarize(forGame(history, k), today());
+    return [t('tx_title', { g: t('g_' + k) }), t('tx_days', { d: s.daysPlayed }),
+      t('tx_total', { n: s.total, a: s.accuracy === null ? '–' : s.accuracy + '%' }),
+      t('tx_speed', { f: s.firstAvgMs ? sec(s.firstAvgMs) : '–', l: s.lastAvgMs ? sec(s.lastAvgMs) : '–' }),
+      t('tx_level', { n: s.bestLevel, s: t('days', { n: s.streak }) })].join('\n');
+  }
+
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    applyStatic();
+    renderHome();
   }
 
   GAMES.forEach(function (k) {
     $('game-' + k).addEventListener('click', function () { start(k); });
     $('rep-g-' + k).addEventListener('click', function () { renderReport(k); });
   });
+  LANGS.forEach(function (l) { $('lang-' + l).addEventListener('click', function () { setLang(l); }); });
   $('btn-again').addEventListener('click', start);
   $('btn-stop').addEventListener('click', finish);
   $('btn-report').addEventListener('click', renderReport);
@@ -654,15 +784,16 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
   });
   $('btn-copy').addEventListener('click', function () {
     var out = $('rep-copied');
+    function fail() { out.textContent = t('copy_fail'); out.className = 'feedback no'; }
     try {
-      navigator.clipboard.writeText(reportText()).then(function () { out.textContent = 'Nusxalandi. Endi xabarga qo’yib yuborish mumkin.'; out.className = 'feedback ok'; },
-        function () { out.textContent = 'Nusxalab bo’lmadi. Ekranni rasmga olib yuboring.'; out.className = 'feedback no'; });
-    } catch (e) { out.textContent = 'Nusxalab bo’lmadi. Ekranni rasmga olib yuboring.'; out.className = 'feedback no'; }
+      navigator.clipboard.writeText(reportText()).then(function () { out.textContent = t('copied'); out.className = 'feedback ok'; }, fail);
+    } catch (e) { fail(); }
   });
 
   // Inside Telegram: tell the client the app is ready and use the full height.
   try { if (window.Telegram && window.Telegram.WebApp) { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } } catch (e) {}
 
+  applyStatic();
   renderHome();
 })();
 </script>
