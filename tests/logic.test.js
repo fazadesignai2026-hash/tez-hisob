@@ -40,4 +40,50 @@ assert.strictEqual(s.firstAvgMs, 4200);
 assert.strictEqual(s.lastAvgMs, 3100);
 assert.strictEqual(s.bestLevel, 5);
 assert.strictEqual(L.summarize([], '2026-12-03').accuracy, null);
-console.log('OK', n, 'questions checked');
+
+// ---- new games ----
+function nextOfSeq(terms) { return null; }
+for (const game of L.GAMES) {
+  for (let lv = 1; lv <= 10; lv++) {
+    for (let i = 0; i < 2000; i++) {
+      const q = L.genFor(game, lv);
+      assert.strictEqual(q.options.length, 4, game + ' options');
+      assert.strictEqual(new Set(q.options).size, 4, game + ' duplicate options ' + q.options);
+      assert.ok(q.options.includes(q.answer), game + ' answer missing');
+      assert.ok(q.options.every(o => typeof o === 'string'), game + ' option type');
+      if (game === 'xotira') {
+        assert.strictEqual(q.text.replace(/ /g, ''), q.answer);
+        assert.strictEqual(q.answer.length, L.memoryLength(lv));
+        assert.ok(q.options.every(o => o.length === q.answer.length && o[0] !== '0'), 'memory option shape ' + q.options);
+        assert.ok(q.memorize && q.showMs > 0);
+      }
+      if (game === 'soz') {
+        const key = q.text.split(' ').slice().sort().join('|');
+        assert.strictEqual(key, L.wordKey(q.answer), 'letters do not match the answer');
+        assert.notStrictEqual(q.text.replace(/ /g, ''), q.answer, 'not scrambled: ' + q.answer);
+        const matching = q.options.filter(o => L.wordKey(o) === key);
+        assert.strictEqual(matching.length, 1, 'more than one word fits: ' + q.options);
+      }
+      if (game === 'mantiq') {
+        assert.ok(/^(\d+, )+\?$/.test(q.text), 'sequence text ' + q.text);
+        assert.ok(q.options.every(o => /^\d+$/.test(o)), 'sequence options ' + q.options);
+      }
+    }
+  }
+}
+// sequence rules: spot checks with a fixed generator are in the rules themselves; check a few by hand
+{
+  const seq = (lv) => { const q = L.genFor('mantiq', lv); return { t: q.text.replace(', ?', '').split(', ').map(Number), a: +q.answer }; };
+  for (let i = 0; i < 500; i++) {
+    let s = seq(1); assert.strictEqual(s.a - s.t[3], s.t[1] - s.t[0]);
+    s = seq(3); assert.strictEqual(s.a / s.t[3], s.t[1] / s.t[0]);
+    s = seq(6); assert.strictEqual(Math.sqrt(s.a), Math.sqrt(s.t[3]) + 1);
+    s = seq(8); assert.strictEqual(s.a, s.t[3] + s.t[4]);
+    s = seq(9); assert.strictEqual(s.a - s.t[4], s.t[2] - s.t[0]);
+  }
+}
+for (const n of [4, 5, 6, 7, 8]) assert.ok(L.WORD_BUCKETS[n].length >= 6, 'too few words of length ' + n);
+assert.strictEqual(new Set(L.WORDS).size, L.WORDS.length, 'duplicate word');
+assert.deepStrictEqual(L.wordTokens('QO’SHIQ'), ['Q', 'O’', 'SH', 'I', 'Q']);
+assert.strictEqual(L.forGame([{ date: 'x' }, { date: 'y', game: 'soz' }], 'hisob').length, 1);
+console.log('OK', n, 'math questions and 80000 new-game questions checked');

@@ -71,6 +71,16 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 .opts button.no { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
 .feedback { min-height: 24px; text-align: center; font-weight: 600; }
 .problem.long { font-size: 34px; white-space: nowrap; }
+.problem.xlong { font-size: 26px; line-height: 1.5; white-space: normal; padding: 28px 12px; }
+.opts button.small { font-size: 20px; padding: 26px 4px; }
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.games button { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 16px; min-width: 0; }
+.games b { font-family: var(--font-display); font-weight: 800; font-size: 19px; }
+.games .eg { font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.games .lv { font-size: 13px; color: var(--muted); font-weight: 400; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg button { padding: 10px 8px; font-size: 15px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 #rep-copied:empty { display: none; }
 .feedback.ok { color: var(--good); }
 .feedback.no { color: var(--bad); }
@@ -95,7 +105,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 <section class="view" id="v-home">
   <p class="muted small">Bepul sinov versiyasi · 11–17 yosh</p>
   <h1>Tez hisob</h1>
-  <p>60 soniyada imkon qadar ko’p misol yeching. Qiyinlik javoblaringizga qarab o’zi moslashadi.</p>
+  <p>To’rtta o’yin, har biri 60 soniya. Qiyinlik javoblaringizga qarab o’zi moslashadi.</p>
   <div class="stats">
     <div class="stat streak"><b id="h-streak">0</b><span>kun ketma-ket</span></div>
     <div class="stat"><b id="h-level">1</b><span>eng yuqori daraja</span></div>
@@ -103,7 +113,12 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   </div>
   <p class="muted" id="h-today"></p>
   <div class="actions">
-    <button class="primary" id="btn-start" type="button">O’yinni boshlash</button>
+    <div class="games">
+      <button type="button" id="game-hisob"><b>Tez hisob</b><span class="eg">7 × 8</span><span class="lv" id="lv-hisob">1-daraja</span></button>
+      <button type="button" id="game-mantiq"><b>Mantiq zanjiri</b><span class="eg">2, 4, 8, ?</span><span class="lv" id="lv-mantiq">1-daraja</span></button>
+      <button type="button" id="game-xotira"><b>Xotira</b><span class="eg">4 9 1 7</span><span class="lv" id="lv-xotira">1-daraja</span></button>
+      <button type="button" id="game-soz"><b>So’z o’yini</b><span class="eg">T B I K O</span><span class="lv" id="lv-soz">1-daraja</span></button>
+    </div>
     <button id="btn-report" type="button">Ota-ona uchun hisobot</button>
   </div>
   <p class="muted small note">Ism, telefon yoki boshqa shaxsiy ma’lumot so’ralmaydi. Natijalar faqat shu qurilmada saqlanadi.</p>
@@ -116,6 +131,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     <span>To’g’ri <b id="p-correct">0</b></span>
   </div>
   <div class="bar" aria-hidden="true"><i id="p-bar"></i></div>
+  <p class="muted small" id="p-hint">Misolni yeching</p>
   <div class="problem" id="p-problem" aria-live="polite">7 × 8</div>
   <div class="opts" id="p-opts">
     <button type="button" id="opt-0">54</button>
@@ -128,7 +144,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 </section>
 
 <section class="view" id="v-result" hidden>
-  <p class="muted small">Bugungi natija</p>
+  <p class="muted small" id="r-game">Bugungi natija</p>
   <div class="card">
     <span class="big" id="r-score">0/0</span>
     <p id="r-line"></p>
@@ -150,12 +166,18 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 <section class="view" id="v-report" hidden>
   <p class="muted small">Ota-ona uchun</p>
   <h2>Oxirgi 7 kun</h2>
-  <p id="rep-empty" class="card" hidden>Hali o’yin o’ynalmagan. Birinchi o’yindan keyin bu yerda natijalar ko’rinadi.</p>
+  <div class="seg" id="rep-games">
+    <button type="button" id="rep-g-hisob" aria-pressed="true">Tez hisob</button>
+    <button type="button" id="rep-g-mantiq" aria-pressed="false">Mantiq zanjiri</button>
+    <button type="button" id="rep-g-xotira" aria-pressed="false">Xotira</button>
+    <button type="button" id="rep-g-soz" aria-pressed="false">So’z o’yini</button>
+  </div>
+  <p id="rep-empty" class="card" hidden>Bu o’yin hali o’ynalmagan. Birinchi o’yindan keyin bu yerda natijalar ko’rinadi.</p>
   <div id="rep-body" class="view">
     <div class="stats">
       <div class="stat"><b id="rep-days">0/7</b><span>kun mashq qildi</span></div>
       <div class="stat"><b id="rep-acc">0%</b><span>aniqlik</span></div>
-      <div class="stat"><b id="rep-total">0</b><span>misol yechdi</span></div>
+      <div class="stat"><b id="rep-total">0</b><span>savolga javob berdi</span></div>
     </div>
     <div class="card">
       <p><b>Kunlar bo’yicha to’g’ri javoblar</b></p>
@@ -168,7 +190,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       <div class="rowline"><span>Eng yuqori daraja (10 tadan)</span><b id="rep-level">1</b></div>
       <div class="rowline"><span>Seriya</span><b id="rep-streak">0 kun</b></div>
     </div>
-    <p class="muted small">Tezlik bitta to’g’ri javobga ketgan o’rtacha vaqt. U kamaysa, farzandingiz tezroq hisoblayapti. Daraja oshgan sari misollar qiyinlashadi, shuning uchun vaqt vaqtincha o’sishi mumkin.</p>
+    <p class="muted small">Tezlik bitta to’g’ri javobga ketgan o’rtacha vaqt. U kamaysa, farzandingiz tezroq javob beryapti. Daraja oshgan sari misollar qiyinlashadi, shuning uchun vaqt vaqtincha o’sishi mumkin.</p>
     <button id="btn-copy" type="button">Hisobotni nusxalash</button>
     <p class="feedback" id="rep-copied" aria-live="polite"></p>
   </div>
@@ -200,8 +222,14 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   function sec(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; }
   function today() { return dayKey(new Date()); }
 
+  var INFO = {
+    hisob: { name: 'Tez hisob', hint: 'Misolni yeching' },
+    mantiq: { name: 'Mantiq zanjiri', hint: 'Keyingi sonni toping' },
+    xotira: { name: 'Xotira', hint: 'Sonni eslab qoling' },
+    soz: { name: 'So’z o’yini', hint: 'Bu harflardan qaysi so’z chiqadi?' }
+  };
   var history = loadHistory();
-  var g = null, timer = null;
+  var g = null, timer = null, lastGame = 'hisob', repGame = null;
 
   function renderHome() {
     var s = summarize(history, today());
@@ -209,6 +237,10 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     history.forEach(function (x) { if (x.score > best) best = x.score; });
     $('h-streak').textContent = s.streak;
     $('h-level').textContent = s.bestLevel || 1;
+    GAMES.forEach(function (k) {
+      var top = 0; forGame(history, k).forEach(function (x) { if (x.level > top) top = x.level; });
+      $('lv-' + k).textContent = top ? 'eng yuqori: ' + top + '-daraja' : 'hali o’ynalmagan';
+    });
     $('h-best').textContent = best;
     var playedToday = history.some(function (x) { return x.date === today(); });
     $('h-today').textContent = playedToday
@@ -217,13 +249,16 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     show('home');
   }
 
-  function startLevel() {
-    if (!history.length) return 1;
-    return Math.max(1, history[history.length - 1].level - 1);
+  function startLevel(game) {
+    var h = forGame(history, game);
+    if (!h.length) return 1;
+    return Math.max(1, h[h.length - 1].level - 1);
   }
 
-  function start() {
-    g = { level: startLevel(), topLevel: 1, correct: 0, total: 0, correctMs: 0, score: 0, correctRun: 0, wrongRun: 0, endAt: performance.now() + ROUND_MS, locked: false, q: null, qStart: 0 };
+  function start(game) {
+    if (typeof game !== 'string') game = lastGame;
+    lastGame = game;
+    g = { game: game, level: startLevel(game), topLevel: 1, correct: 0, total: 0, correctMs: 0, score: 0, correctRun: 0, wrongRun: 0, endAt: performance.now() + ROUND_MS, locked: false, q: null, qStart: 0 };
     g.topLevel = g.level;
     $('p-feedback').textContent = '';
     $('p-feedback').className = 'feedback';
@@ -234,19 +269,41 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     timer = setInterval(tick, 100);
   }
 
-  function nextQuestion() {
-    g.q = genQuestion(g.level);
+  function sizeClass(text) { return text.length > 13 ? 'problem xlong' : (text.length > 7 ? 'problem long' : 'problem'); }
+
+  function showOptions() {
     g.qStart = performance.now();
     g.locked = false;
-    $('p-problem').textContent = g.q.text;
-    $('p-problem').className = g.q.text.length > 7 ? 'problem long' : 'problem';
+    $('p-opts').style.visibility = 'visible';
+  }
+
+  function nextQuestion() {
+    var q = genFor(g.game, g.level);
+    g.q = q;
+    g.locked = true;
+    $('p-problem').textContent = q.text;
+    $('p-problem').className = sizeClass(q.text);
+    $('p-hint').textContent = INFO[g.game].hint;
     $('p-level').textContent = g.level;
     $('p-correct').textContent = g.correct;
     for (var i = 0; i < 4; i++) {
       var b = $('opt-' + i);
-      b.textContent = g.q.options[i];
-      b.className = '';
+      b.textContent = q.options[i];
+      b.className = q.options[i].length > 6 ? 'small' : '';
       b.disabled = false;
+    }
+    if (q.memorize) {
+      // Show the digits, then hide them and ask which row it was.
+      $('p-opts').style.visibility = 'hidden';
+      setTimeout(function () {
+        if (!g || g.q !== q) return;
+        $('p-problem').textContent = 'Qaysi son edi?';
+        $('p-problem').className = 'problem long';
+        $('p-hint').textContent = 'To’g’ri variantni tanlang';
+        showOptions();
+      }, q.showMs);
+    } else {
+      showOptions();
     }
   }
 
@@ -260,12 +317,12 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     if (ok) {
       g.correct++; g.correctMs += now - g.qStart; g.score += 10 * g.level;
       g.correctRun++; g.wrongRun = 0;
-      $('opt-' + i).className = 'ok';
+      $('opt-' + i).classList.add('ok');
       fb.textContent = 'To’g’ri'; fb.className = 'feedback ok';
     } else {
       g.wrongRun++; g.correctRun = 0;
-      $('opt-' + i).className = 'no';
-      $('opt-' + g.q.options.indexOf(g.q.answer)).className = 'ok';
+      $('opt-' + i).classList.add('no');
+      $('opt-' + g.q.options.indexOf(g.q.answer)).classList.add('ok');
       fb.textContent = 'Xato. To’g’ri javob: ' + g.q.answer; fb.className = 'feedback no';
     }
     var n = nextLevel(g.level, g.correctRun, g.wrongRun);
@@ -288,10 +345,12 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     clearInterval(timer);
     var s = g; g = null;
     if (s.total > 0) {
-      history = history.concat([{ date: today(), correct: s.correct, total: s.total, avgMs: s.correct ? Math.round(s.correctMs / s.correct) : 0, level: s.topLevel, score: s.score }]);
+      history = history.concat([{ game: s.game, date: today(), correct: s.correct, total: s.total, avgMs: s.correct ? Math.round(s.correctMs / s.correct) : 0, level: s.topLevel, score: s.score }]);
       saveHistory(history);
     }
     var streak = streakDays(history, today());
+    $('p-opts').style.visibility = 'visible';
+    $('r-game').textContent = INFO[s.game].name + ' · bugungi natija';
     $('r-score').textContent = s.correct + '/' + s.total;
     $('r-line').textContent = s.total === 0 ? 'Bu safar javob berilmadi, natija saqlanmadi.'
       : (s.correct === s.total ? 'Hammasi to’g’ri.' : s.total + ' ta misoldan ' + s.correct + ' tasi to’g’ri.');
@@ -304,8 +363,11 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   }
 
   var WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
-  function renderReport() {
-    var s = summarize(history, today());
+  function renderReport(game) {
+    if (typeof game === 'string') repGame = game;
+    if (!repGame) repGame = history.length ? (history[history.length - 1].game || 'hisob') : 'hisob';
+    GAMES.forEach(function (k) { $('rep-g-' + k).setAttribute('aria-pressed', k === repGame ? 'true' : 'false'); });
+    var s = summarize(forGame(history, repGame), today());
     var has = s.sessionsAll > 0;
     $('rep-empty').hidden = has;
     $('rep-body').hidden = !has;
@@ -344,15 +406,18 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   }
 
   function reportText() {
-    var s = summarize(history, today());
-    return 'Tez hisob: oxirgi 7 kun\n'
+    var s = summarize(forGame(history, repGame || 'hisob'), today());
+    return INFO[repGame || 'hisob'].name + ': oxirgi 7 kun\n'
       + 'Mashq qilgan kunlar: ' + s.daysPlayed + '/7\n'
       + 'Yechilgan misollar: ' + s.total + ', aniqlik: ' + (s.accuracy === null ? '–' : s.accuracy + '%') + '\n'
       + 'Tezlik (bitta to’g’ri javob): ' + (s.firstAvgMs ? sec(s.firstAvgMs) : '–') + ' → ' + (s.lastAvgMs ? sec(s.lastAvgMs) : '–') + '\n'
       + 'Eng yuqori daraja: ' + s.bestLevel + '/10, seriya: ' + s.streak + ' kun';
   }
 
-  $('btn-start').addEventListener('click', start);
+  GAMES.forEach(function (k) {
+    $('game-' + k).addEventListener('click', function () { start(k); });
+    $('rep-g-' + k).addEventListener('click', function () { renderReport(k); });
+  });
   $('btn-again').addEventListener('click', start);
   $('btn-stop').addEventListener('click', finish);
   $('btn-report').addEventListener('click', renderReport);

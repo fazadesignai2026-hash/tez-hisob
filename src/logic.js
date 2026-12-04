@@ -107,4 +107,118 @@ function summarize(history, today) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
+
+// ---------- Mantiq zanjiri: number sequences ----------
+function makeSeq(level, rng) {
+  var a, b, d, e, r, k, n, i, t = [];
+  switch (level) {
+    case 1: a = rndInt(rng, 1, 9); d = rndInt(rng, 1, 5); for (i = 0; i < 5; i++) t.push(a + i * d); break;
+    case 2:
+      if (rng() < 0.5) { a = rndInt(rng, 1, 20); d = rndInt(rng, 6, 12); for (i = 0; i < 5; i++) t.push(a + i * d); }
+      else { d = rndInt(rng, 2, 6); a = rndInt(rng, 40, 60); for (i = 0; i < 5; i++) t.push(a - i * d); }
+      break;
+    case 3: a = rndInt(rng, 1, 4); r = rndInt(rng, 2, 3); for (i = 0; i < 5; i++) t.push(a * Math.pow(r, i)); break;
+    case 4:
+      a = rndInt(rng, 1, 9); d = rndInt(rng, 1, 6); e = rndInt(rng, 1, 6); if (e === d) e = d + 1;
+      t.push(a); for (i = 0; i < 5; i++) t.push(t[i] + (i % 2 === 0 ? d : e)); break;
+    case 5: a = rndInt(rng, 1, 6); k = rndInt(rng, 1, 3); t.push(a); for (i = 0; i < 5; i++) t.push(t[i] + k + i); break;
+    case 6: n = rndInt(rng, 1, 5); for (i = 0; i < 5; i++) t.push((n + i) * (n + i)); break;
+    case 7: a = rndInt(rng, 1, 4); t.push(a); for (i = 0; i < 5; i++) t.push(i % 2 === 0 ? t[i] * 2 : t[i] + 1); break;
+    case 8: a = rndInt(rng, 1, 5); b = rndInt(rng, 1, 5); t.push(a, b); for (i = 2; i < 6; i++) t.push(t[i - 1] + t[i - 2]); break;
+    case 9:
+      a = rndInt(rng, 1, 9); d = rndInt(rng, 2, 5); b = rndInt(rng, 20, 40); e = rndInt(rng, 5, 10);
+      for (i = 0; i < 4; i++) { t.push(a + i * d); if (i < 3) t.push(b + i * e); }
+      break;
+    default:
+      if (rng() < 0.5) { n = rndInt(rng, 1, 3); for (i = 0; i < 5; i++) t.push(Math.pow(n + i, 3)); }
+      else { a = rndInt(rng, 1, 9); t.push(a); for (i = 0; i < 5; i++) t.push(t[i] + Math.pow(2, i)); }
+  }
+  var answer = t.pop();
+  return { text: t.join(', ') + ', ?', answer: answer, steps: [1, 2, 3, Math.max(1, Math.round(Math.abs(answer) * 0.1))] };
+}
+
+// ---------- Xotira: remember a row of digits ----------
+function memoryLength(level) { return 3 + Math.floor(level / 2); }
+function makeMemory(level, rng) {
+  var len = memoryLength(level), d = [], i;
+  d.push(rndInt(rng, 1, 9));
+  for (i = 1; i < len; i++) { var x = rndInt(rng, 0, 9); if (x === d[i - 1]) x = (x + 1 + rndInt(rng, 0, 7)) % 10; d.push(x); }
+  var answer = d.join('');
+  var opts = [answer], guard = 0;
+  while (opts.length < 4 && guard < 300) {
+    guard++;
+    var c = d.slice(), pos = rndInt(rng, 0, len - 1);
+    if (rng() < 0.5 && len > 1) {
+      var q = pos === len - 1 ? pos - 1 : pos; var tmp = c[q]; c[q] = c[q + 1]; c[q + 1] = tmp;
+    } else {
+      var nv = (c[pos] + rndInt(rng, 1, 9)) % 10; if (pos === 0 && nv === 0) nv = 5; c[pos] = nv;
+    }
+    var sVal = c.join('');
+    if (c[0] !== 0 && opts.indexOf(sVal) === -1) opts.push(sVal);
+  }
+  return { text: d.join(' '), answer: answer, options: opts, memorize: true, showMs: 700 + 320 * len };
+}
+
+// ---------- So'z o'yini: which word is made of these letters ----------
+var WORDS = ('bola olma anor uzum behi guruch tuxum asal osmon quyosh yulduz bulut yomg’ir shamol daryo dengiz o’rmon daraxt barg sigir echki tovuq mushuk quyon tulki bo’ri ayiq maymun ilon baliq burgut bulbul kapalak asalari chumoli shahar qishloq ko’cha bozor do’kon kasalxona kutubxona hovli mashina avtobus poyezd samolyot kema velosiped telefon kompyuter soat kalit sumka kiyim ko’ylak poyabzal qalpoq do’ppi qizil yashil sariq qora bahor hafta ertalab bugun ertaga do’st oila vatan harf hisob savol javob dars bilim kitob maktab daftar qalam o’quvchi o’qituvchi rassom shifokor haydovchi dehqon quruvchi oshpaz sportchi futbol shaxmat musiqa qo’shiq rasm ertak bayram navro’z mehmon sovg’a tabiat tuproq temir oltin kumush sabzi piyoz kartoshka bodring pomidor qovun tarvuz gilos deraza eshik').toUpperCase().split(' ');
+function wordTokens(w) {
+  var out = [], i = 0;
+  while (i < w.length) {
+    var c = w[i], nx = w[i + 1];
+    if (nx === '’') { out.push(c + nx); i += 2; }
+    else if ((c === 'S' || c === 'C') && nx === 'H') { out.push(c + nx); i += 2; }
+    else { out.push(c); i++; }
+  }
+  return out;
+}
+function wordKey(w) { return wordTokens(w).slice().sort().join('|'); }
+var WORD_BUCKETS = (function () {
+  var b = {};
+  WORDS.forEach(function (w) { var n = Math.min(8, wordTokens(w).length); if (n >= 4) (b[n] = b[n] || []).push(w); });
+  return b;
+})();
+function makeWord(level, rng) {
+  var size = [4, 4, 5, 5, 6, 6, 7, 7, 8, 8][level - 1];
+  var pool = WORD_BUCKETS[size];
+  var answer = pool[rndInt(rng, 0, pool.length - 1)];
+  var key = wordKey(answer), toks = wordTokens(answer), sc = toks.slice(), tries = 0;
+  do {
+    for (var i = sc.length - 1; i > 0; i--) { var j = rndInt(rng, 0, i); var t = sc[i]; sc[i] = sc[j]; sc[j] = t; }
+    tries++;
+  } while (sc.join('') === toks.join('') && tries < 20);
+  if (sc.join('') === toks.join('')) sc.reverse();
+  var others = pool.filter(function (w) { return w !== answer && wordKey(w) !== key; });
+  // prefer look-alikes: more shared letters first, with a little randomness
+  others = others.map(function (w) {
+    var wt = wordTokens(w), shared = 0, rest = toks.slice();
+    wt.forEach(function (x) { var k = rest.indexOf(x); if (k !== -1) { shared++; rest.splice(k, 1); } });
+    return { w: w, s: shared + rng() * 1.5 };
+  }).sort(function (x, y) { return y.s - x.s; }).slice(0, 3).map(function (o) { return o.w; });
+  var opts = [answer].concat(others);
+  return { text: sc.join(' '), answer: answer, options: opts };
+}
+
+var GAMES = ['hisob', 'mantiq', 'xotira', 'soz'];
+// One entry point for every game. Options and answer are returned as strings.
+function genFor(game, level, rng) {
+  rng = rng || Math.random;
+  var lv = Math.max(1, Math.min(10, level)), q, i, j, t;
+  if (game === 'hisob') { q = genQuestion(lv, rng); q.answer = String(q.answer); q.options = q.options.map(String); q.game = game; return q; }
+  if (game === 'mantiq') {
+    var p = makeSeq(lv, rng), set = [p.answer], guard = 0;
+    while (set.length < 4 && guard < 200) {
+      guard++;
+      var cand = p.answer + (rng() < 0.5 ? -1 : 1) * p.steps[rndInt(rng, 0, p.steps.length - 1)] * rndInt(rng, 1, 2);
+      if (cand >= 0 && set.indexOf(cand) === -1) set.push(cand);
+    }
+    var n = 1; while (set.length < 4) { if (set.indexOf(p.answer + n) === -1) set.push(p.answer + n); n++; }
+    q = { text: p.text, answer: String(p.answer), options: set.map(String) };
+  } else if (game === 'xotira') { q = makeMemory(lv, rng); }
+  else { q = makeWord(lv, rng); }
+  for (i = q.options.length - 1; i > 0; i--) { j = rndInt(rng, 0, i); t = q.options[i]; q.options[i] = q.options[j]; q.options[j] = t; }
+  q.level = lv; q.game = game;
+  return q;
+}
+function forGame(history, game) { return history.filter(function (s) { return (s.game || 'hisob') === game; }); }
+
+if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, WORDS: WORDS, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };

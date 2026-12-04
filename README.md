@@ -1,6 +1,6 @@
 # Tez hisob
 
-11–17 yoshli o'quvchilar uchun 60 soniyalik og'zaki hisob o'yini. Telegram Mini App sifatida ochiladi, oddiy brauzerda ham ishlaydi.
+11–17 yoshli o'quvchilar uchun to'rtta 60 soniyalik o'yin: Tez hisob, Mantiq zanjiri, Xotira, So'z o'yini. Telegram Mini App sifatida ochiladi, oddiy brauzerda ham ishlaydi.
 
 - 10 daraja, qiyinlik javoblarga qarab moslashadi (3 to'g'ri: yuqoriga, 2 xato: pastga).
 - Kunlik seriya va ota-ona uchun 7 kunlik hisobot.

@@ -30,7 +30,7 @@ function solve(t) {
   await page.click('#btn-home2');
 
   // Play: 6 correct answers, level must rise 1 -> 3
-  await page.click('#btn-start');
+  await page.click('#game-hisob');
   assert.ok(await page.isVisible('#v-play'));
   for (let i = 0; i < 6; i++) {
     const t = await page.textContent('#p-problem');
@@ -85,7 +85,7 @@ function solve(t) {
   assert.strictEqual(await page.textContent('#h-level'), '3');
 
   // Second session stopped early with zero answers: must not be saved
-  await page.click('#btn-start');
+  await page.click('#game-hisob');
   await page.click('#btn-stop');
   assert.strictEqual((await page.evaluate(() => JSON.parse(localStorage.getItem('tezhisob.v1')))).length, 1);
   await page.click('#btn-home');
@@ -122,7 +122,7 @@ function solve(t) {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await page.click('#btn-home2');
-  await page.click('#btn-start');
+  await page.click('#game-hisob');
   // Reach level 10 through real play and check the long problem stays on one line
   let seenLong = false;
   for (let i = 0; i < 40 && !seenLong; i++) {
@@ -141,6 +141,71 @@ function solve(t) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.ok(over <= 0, 'overflow on long problem: ' + over);
   await page.screenshot({ path: '/tmp/shot-dark.png' });
+
+
+  // ---- other games (fresh storage) ----
+  await page.evaluate(() => { localStorage.clear(); document.documentElement.removeAttribute('data-theme'); });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.reload();
+  for (const game of ['mantiq', 'soz']) {
+    await page.click('#game-' + game);
+    assert.ok(await page.isVisible('#p-opts'), game + ' options visible');
+    for (let i = 0; i < 12; i++) {
+      const box = await page.$eval('#p-problem', el => ({ fits: el.scrollWidth <= el.clientWidth + 1, h: el.getBoundingClientRect().height }));
+      assert.ok(box.fits, game + ' problem overflows');
+      const btn = await page.$$eval('#p-opts button', bs => bs.every(b => b.scrollWidth <= b.clientWidth + 1));
+      assert.ok(btn, game + ' option text overflows');
+      await page.click('#opt-' + (i % 4));
+      const fb = await page.textContent('#p-feedback');
+      assert.ok(fb === 'To’g’ri' || fb.startsWith('Xato'), game + ' feedback');
+      await page.clock.runFor(950);
+    }
+    if (game === 'soz') await page.screenshot({ path: '/tmp/shot-soz.png' });
+    if (game === 'mantiq') await page.screenshot({ path: '/tmp/shot-mantiq.png' });
+    await page.click('#btn-stop');
+    assert.strictEqual(await page.textContent('#r-score').then(x => x.split('/')[1]), '12');
+    assert.ok((await page.textContent('#r-game')).length > 5);
+    await page.click('#btn-home');
+  }
+  // Memory: digits are shown with options hidden, then asked
+  await page.click('#game-xotira');
+  for (let i = 0; i < 4; i++) {
+    assert.ok(!(await page.isVisible('#p-opts')), 'options must be hidden while memorising');
+    const shown = (await page.textContent('#p-problem')).replace(/ /g, '');
+    assert.ok(/^\d{3,8}$/.test(shown), 'digits shown: ' + shown);
+    if (i === 0) await page.screenshot({ path: '/tmp/shot-xotira1.png' });
+    await page.keyboard.press('1');
+    assert.strictEqual(await page.textContent('#p-correct'), String(i), 'answer accepted while memorising');
+    await page.clock.runFor(4000);
+    assert.ok(await page.isVisible('#p-opts'), 'options shown after the pause');
+    assert.strictEqual(await page.textContent('#p-problem'), 'Qaysi son edi?');
+    const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    if (i === 0) await page.screenshot({ path: '/tmp/shot-xotira2.png' });
+    await page.click('#opt-' + opts.indexOf(shown));
+    assert.strictEqual(await page.textContent('#p-feedback'), 'To’g’ri');
+    await page.clock.runFor(350);
+  }
+  await page.click('#btn-stop');
+  assert.strictEqual(await page.textContent('#r-score'), '4/4');
+  await page.click('#btn-again');
+  assert.ok(!(await page.isVisible('#p-opts')), 'play again starts the same game');
+  await page.click('#btn-stop');
+  await page.click('#btn-home');
+  assert.ok((await page.textContent('#lv-xotira')).includes('eng yuqori'));
+  assert.strictEqual(await page.textContent('#lv-hisob'), 'hali o’ynalmagan');
+  // Report per game
+  await page.click('#btn-report');
+  assert.strictEqual(await page.getAttribute('#rep-g-xotira', 'aria-pressed'), 'true');
+  assert.strictEqual(await page.textContent('#rep-total'), '4');
+  await page.click('#rep-g-hisob');
+  assert.ok(await page.isVisible('#rep-empty'));
+  await page.click('#rep-g-mantiq');
+  assert.strictEqual(await page.textContent('#rep-total'), '12');
+  await page.screenshot({ path: '/tmp/shot-report2.png' });
+  await page.click('#btn-home2');
+  await page.screenshot({ path: '/tmp/shot-home2.png' });
+  const over2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(over2 <= 0, 'home overflow at 320: ' + over2);
 
   assert.deepStrictEqual(errors, []);
   console.log('E2E OK');
