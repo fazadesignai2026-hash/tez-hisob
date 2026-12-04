@@ -15,6 +15,15 @@ function solve(t) {
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
   await page.addInitScript(() => { try { if (!localStorage.getItem('tezhisob.lang')) localStorage.setItem('tezhisob.lang', 'uz'); } catch (e) {} });
+  // Record speech instead of playing it; this device "has" English and Russian voices but no Uzbek one.
+  await page.addInitScript(() => {
+    window.__spoken = [];
+    try {
+      window.speechSynthesis.getVoices = () => [{ lang: 'en-US' }, { lang: 'ru_RU' }];
+      window.speechSynthesis.speak = u => { window.__spoken.push({ text: u.text, lang: u.lang }); };
+      window.speechSynthesis.cancel = () => {};
+    } catch (e) {}
+  });
   await page.clock.install();
   // Serve over http: localStorage on file:// pages is not reliably kept across reloads.
   const html = require('fs').readFileSync(path.join(__dirname, '../index.html'));
@@ -301,17 +310,26 @@ function solve(t) {
     const prompt = await page.textContent('#p-problem');
     const row = words.find(r => (lvl > 5 ? r.uz : r.en) === prompt);
     assert.ok(row, 'level ' + lvl + ' prompt not found: ' + prompt);
+    const last = () => page.evaluate(() => window.__spoken[window.__spoken.length - 1]);
+    if (lvl <= 5) {
+      assert.ok(await page.isVisible('#btn-listen'), 'listen button for a foreign prompt');
+      assert.deepStrictEqual(await last(), { text: prompt, lang: 'en-US' }, 'prompt is spoken');
+    } else {
+      assert.ok(!(await page.isVisible('#btn-listen')), 'no listen button when the prompt is in the native language');
+    }
     const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
     const fit = await page.$$eval('#p-opts button, #p-problem', bs => bs.every(b => b.scrollWidth <= b.clientWidth + 1));
     assert.ok(fit, 'vocabulary text overflows: ' + prompt + ' / ' + opts);
     await page.click('#opt-' + opts.indexOf(lvl > 5 ? row.en : row.uz));
     assert.strictEqual(await page.textContent('#p-feedback'), 'To’g’ri');
-    await page.clock.runFor(350);
+    if (lvl > 5) assert.deepStrictEqual(await last(), { text: row.en, lang: 'en-US' }, 'the foreign answer is spoken');
     if (i === 3) await page.screenshot({ path: '/tmp/shot-til1.png' });
+    await page.clock.runFor(350);
   }
   assert.ok(+(await page.textContent('#p-level')) >= 6, 'reaches the reverse direction');
   await page.screenshot({ path: '/tmp/shot-til2.png' });
   await page.click('#btn-stop');
+  assert.ok(!(await page.isVisible('#btn-listen')));
   assert.strictEqual(await page.textContent('#r-score'), '18/18');
   assert.ok((await page.textContent('#r-game')).startsWith('Ingliz tili'));
   await page.click('#btn-report2');
@@ -321,7 +339,10 @@ function solve(t) {
   await page.screenshot({ path: '/tmp/shot-home3.png', fullPage: true });
   await page.click('#lang-ru');
   assert.ok(!(await page.isVisible('#game-til_ru')) && await page.isVisible('#game-til_uz'));
+  const spokenBefore = await page.evaluate(() => window.__spoken.length);
   await page.click('#game-til_uz');
+  assert.ok(!(await page.isVisible('#btn-listen')), 'no listen button without an Uzbek voice');
+  assert.strictEqual(await page.evaluate(() => window.__spoken.length), spokenBefore, 'nothing is spoken without a voice');
   { const prompt = await page.textContent('#p-problem'); assert.ok(words.some(r => r.uz === prompt), 'Russian interface learns Uzbek words: ' + prompt);
     const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent)); assert.ok(opts.every(o => /^[а-яё ]+$/.test(o)), 'options in Russian: ' + opts); }
   await page.click('#btn-stop'); await page.click('#btn-home');
@@ -331,6 +352,33 @@ function solve(t) {
   assert.strictEqual(untranslated, 0);
   await page.click('#lang-uz');
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, 'home overflow with six games');
+
+
+  // ---- pronunciation: replay button, sound switch, other games stay silent ----
+  {
+    const n0 = await page.evaluate(() => window.__spoken.length);
+    await page.click('#game-hisob');
+    assert.ok(!(await page.isVisible('#btn-listen')), 'math has no listen button');
+    await page.click('#btn-stop'); await page.click('#btn-home');
+    assert.strictEqual(await page.evaluate(() => window.__spoken.length), n0, 'math speaks nothing');
+    await page.evaluate(() => { const h = JSON.parse(localStorage.getItem('tezhisob.v1')).filter(s => s.game !== 'til_ru'); localStorage.setItem('tezhisob.v1', JSON.stringify(h)); });
+    await page.reload(); await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
+    await page.click('#game-til_ru');
+    const prompt = await page.textContent('#p-problem');
+    assert.ok(/^[а-яё ]+$/.test(prompt), 'Russian prompt: ' + prompt);
+    assert.deepStrictEqual(await page.evaluate(() => window.__spoken[window.__spoken.length - 1]), { text: prompt, lang: 'ru-RU' });
+    const n1 = await page.evaluate(() => window.__spoken.length);
+    await page.click('#btn-listen');
+    assert.strictEqual(await page.evaluate(() => window.__spoken.length), n1 + 1, 'listen button repeats the word');
+    await page.click('#btn-stop'); await page.click('#btn-home');
+    await page.click('#btn-sound');
+    const n2 = await page.evaluate(() => window.__spoken.length);
+    await page.click('#game-til_ru');
+    assert.strictEqual(await page.evaluate(() => window.__spoken.length), n2, 'sound off: no automatic speech');
+    await page.click('#btn-listen');
+    assert.strictEqual(await page.evaluate(() => window.__spoken.length), n2 + 1, 'sound off: the button still works');
+    await page.click('#btn-stop'); await page.click('#btn-home'); await page.click('#btn-sound');
+  }
 
   assert.deepStrictEqual(errors, []);
   console.log('E2E OK');

@@ -10,3 +10,4 @@
 - 2026-12-04: Uch til: o'zbek, rus, ingliz. Til Telegram sozlamasidan olinadi, bosh sahifada qo'lda almashtiriladi. So'z o'yinining har til uchun o'z so'zlar ro'yxati bor.
 - 2026-12-04: Natijani ulashish tugmasi, tovush va tebranish qo'shildi. Tovush bosh sahifadan o'chiriladi va eslab qolinadi. Ulashish havolasi botga olib boradi (@Aqlrivojlarnirtuvchi_bot).
 - 2026-12-04: Til o'yinlari qo'shildi (rus, ingliz, o'zbek so'zlari): 122 ta so'z, 5 bosqich. 1–5 darajada chet so'zning tarjimasi topiladi, 6–10 darajada teskarisi. Interfeys tilidagi o'yin yashiriladi. So'zlar va tarjimalarni til sohiblari tekshirishi kerak.
+- 2026-12-04: Talaffuz qo'shildi: til o'yinlarida chet so'z telefonning o'z ovozi bilan o'qiladi (brauzerning speechSynthesis imkoniyati). Sabab: serversiz va bepul. Kamchiligi: ovoz sifati qurilmaga bog'liq, o'zbekcha ovoz odatda yo'q; ovoz bo'lmasa tugma ko'rinmaydi.

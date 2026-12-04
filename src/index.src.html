@@ -155,6 +155,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   <div class="bar" aria-hidden="true"><i id="p-bar"></i></div>
   <p class="muted small" id="p-hint"></p>
   <div class="problem" id="p-problem" aria-live="polite">7 × 8</div>
+  <button type="button" id="btn-listen" class="quiet" hidden data-i18n="listen"></button>
   <div class="opts" id="p-opts">
     <button type="button" id="opt-0">54</button>
     <button type="button" id="opt-1">56</button>
@@ -248,7 +249,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Qaysi son edi?', fb_ok: 'To’g’ri', fb_no: 'Xato. To’g’ri javob: {a}', stop: 'O’yinni to’xtatish',
       r_title: '{g} · bugungi natija', r_none: 'Bu safar javob berilmadi, natija saqlanmadi.', r_all: 'Hammasi to’g’ri.', r_some: '{t} ta savoldan {c} tasi to’g’ri.',
       r_acc: 'Aniqlik', r_avg: 'Bitta to’g’ri javobga vaqt', r_level: 'Yetgan daraja', r_points: 'Ball', streak: 'Seriya', days: '{n} kun',
-      again: 'Yana o’ynash', home: 'Bosh sahifa', share_btn: 'Do’stni chaqirish', share_text: 'IQ KIDS, {g}: {c} ta to’g’ri javob, {p} ball. Sen nechta topasan?', sound_on: 'Tovush: yoqilgan', sound_off: 'Tovush: o’chirilgan',
+      again: 'Yana o’ynash', home: 'Bosh sahifa', share_btn: 'Do’stni chaqirish', share_text: 'IQ KIDS, {g}: {c} ta to’g’ri javob, {p} ball. Sen nechta topasan?', listen: 'Tinglash', sound_on: 'Tovush: yoqilgan', sound_off: 'Tovush: o’chirilgan',
       for_parents: 'Ota-ona uchun', last7: 'Oxirgi 7 kun', rep_empty: 'Bu o’yin hali o’ynalmagan. Birinchi o’yindan keyin bu yerda natijalar ko’rinadi.',
       rep_days: 'kun mashq qildi', rep_acc: 'aniqlik', rep_total: 'savolga javob berdi', rep_chart: 'Kunlar bo’yicha to’g’ri javoblar',
       rep_first: 'Tezlik: birinchi o’yin', rep_last: 'Tezlik: oxirgi o’yin', rep_change: 'O’zgarish', rep_level: 'Eng yuqori daraja (10 tadan)',
@@ -273,7 +274,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Какое было число?', fb_ok: 'Верно', fb_no: 'Неверно. Правильный ответ: {a}', stop: 'Остановить игру',
       r_title: '{g} · результат за сегодня', r_none: 'В этот раз ответов не было, результат не сохранён.', r_all: 'Всё верно.', r_some: 'Верно {c} из {t}.',
       r_acc: 'Точность', r_avg: 'Время на один верный ответ', r_level: 'Достигнутый уровень', r_points: 'Очки', streak: 'Серия', days: '{n} дн.',
-      again: 'Сыграть ещё', home: 'На главную', share_btn: 'Позвать друга', share_text: 'IQ KIDS, {g}: верных ответов {c}, очков {p}. А сколько наберёшь ты?', sound_on: 'Звук: включён', sound_off: 'Звук: выключен',
+      again: 'Сыграть ещё', home: 'На главную', share_btn: 'Позвать друга', share_text: 'IQ KIDS, {g}: верных ответов {c}, очков {p}. А сколько наберёшь ты?', listen: 'Послушать', sound_on: 'Звук: включён', sound_off: 'Звук: выключен',
       for_parents: 'Для родителей', last7: 'Последние 7 дней', rep_empty: 'В эту игру ещё не играли. После первой игры здесь появятся результаты.',
       rep_days: 'дней с тренировкой', rep_acc: 'точность', rep_total: 'ответов', rep_chart: 'Верные ответы по дням',
       rep_first: 'Скорость: первая игра', rep_last: 'Скорость: последняя игра', rep_change: 'Изменение', rep_level: 'Высший уровень (из 10)',
@@ -298,7 +299,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Which number was it?', fb_ok: 'Correct', fb_no: 'Wrong. The answer is {a}', stop: 'Stop the game',
       r_title: '{g} · today’s result', r_none: 'No answers this time, so nothing was saved.', r_all: 'All correct.', r_some: '{c} of {t} correct.',
       r_acc: 'Accuracy', r_avg: 'Time per correct answer', r_level: 'Level reached', r_points: 'Score', streak: 'Streak', days: '{n} d',
-      again: 'Play again', home: 'Home', share_btn: 'Challenge a friend', share_text: 'IQ KIDS, {g}: {c} correct, {p} points. Can you beat that?', sound_on: 'Sound: on', sound_off: 'Sound: off',
+      again: 'Play again', home: 'Home', share_btn: 'Challenge a friend', share_text: 'IQ KIDS, {g}: {c} correct, {p} points. Can you beat that?', listen: 'Listen', sound_on: 'Sound: on', sound_off: 'Sound: off',
       for_parents: 'For parents', last7: 'Last 7 days', rep_empty: 'This game has not been played yet. Results appear here after the first game.',
       rep_days: 'days practised', rep_acc: 'accuracy', rep_total: 'answers', rep_chart: 'Correct answers by day',
       rep_first: 'Speed: first game', rep_last: 'Speed: latest game', rep_change: 'Change', rep_level: 'Top level (of 10)',
@@ -379,6 +380,28 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       else if (navigator.vibrate) navigator.vibrate(ok ? 15 : [30, 40, 30]);
     } catch (e) {}
   }
+  // ---- pronunciation: the device's own voices, when it has one for the language ----
+  var SPEECH_LANG = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
+  function canSpeak(l) {
+    try {
+      if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return false;
+      var vs = window.speechSynthesis.getVoices();
+      if (!vs || !vs.length) return true; // list not loaded yet: try anyway
+      return vs.some(function (v) { return (v.lang || '').toLowerCase().replace('_', '-').indexOf(l) === 0; });
+    } catch (e) { return false; }
+  }
+  function speak(text, l, force) {
+    if ((!soundOn && !force) || !canSpeak(l)) return;
+    try {
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.lang = SPEECH_LANG[l]; u.rate = 0.9;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function stopSpeech() { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  function targetLang() { return g && g.game.indexOf('til_') === 0 ? g.game.slice(4) : null; }
+
   function renderSound() { $('btn-sound').textContent = t(soundOn ? 'sound_on' : 'sound_off'); $('btn-sound').setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
 
   var history = loadHistory();
@@ -445,6 +468,10 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       b.className = optClass(q.options[i]);
       b.disabled = false;
     }
+    var target = targetLang();
+    var hearPrompt = !!target && q.from === target;
+    $('btn-listen').hidden = !(hearPrompt && canSpeak(target));
+    if (hearPrompt) speak(q.text, target);
     if (q.memorize) {
       // Show the digits, then hide them and ask which row it was.
       $('p-opts').style.visibility = 'hidden';
@@ -480,6 +507,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       fb.textContent = t('fb_no', { a: g.q.answer }); fb.className = 'feedback no';
       signal(false);
     }
+    if (targetLang() && g.q.to === targetLang()) speak(g.q.answer, targetLang());
     var n = nextLevel(g.level, g.correctRun, g.wrongRun);
     g.level = n.level; g.correctRun = n.correctRun; g.wrongRun = n.wrongRun;
     if (g.level > g.topLevel) g.topLevel = g.level;
@@ -505,6 +533,8 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       saveHistory(history);
     }
     $('p-opts').style.visibility = 'visible';
+    $('btn-listen').hidden = true;
+    stopSpeech();
     lastResult = s;
     renderResult();
   }
@@ -595,6 +625,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     // Inside Telegram open the share sheet in the app itself; elsewhere the plain link works.
     try { if (inTelegram() && tg().openTelegramLink) { e.preventDefault(); tg().openTelegramLink(this.href); } } catch (err) {}
   });
+  $('btn-listen').addEventListener('click', function () { if (g && targetLang()) speak(g.q.text, targetLang(), true); });
   $('btn-sound').addEventListener('click', function () {
     soundOn = !soundOn;
     try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch (e) {}
