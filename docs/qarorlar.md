@@ -8,3 +8,4 @@
 - 2026-12-04: So'z o'yini anagramma shaklida (harflardan so'z topish). Sabab: javobning yagonaligini kod tekshira oladi, lug'at kerak emas. So'zlar ro'yxatini ona tili o'qituvchisi ko'rib chiqishi kerak.
 - 2026-12-04: Nom IQ KIDS (asoschi qarori). Mahsulot IQ o'sishini va'da qilmaydi; matnlarda faqat aniq ko'nikmalar aytiladi.
 - 2026-12-04: Uch til: o'zbek, rus, ingliz. Til Telegram sozlamasidan olinadi, bosh sahifada qo'lda almashtiriladi. So'z o'yinining har til uchun o'z so'zlar ro'yxati bor.
+- 2026-12-04: Natijani ulashish tugmasi, tovush va tebranish qo'shildi. Tovush bosh sahifadan o'chiriladi va eslab qolinadi. Ulashish havolasi botga olib boradi (@Aqlrivojlarnirtuvchi_bot).

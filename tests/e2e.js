@@ -251,6 +251,42 @@ function solve(t) {
   await page.click('#lang-uz');
   assert.strictEqual(await page.textContent('#game-soz b'), 'So’z o’yini');
 
+
+  // ---- share link, sound switch, vibration ----
+  await page.evaluate(() => { window.__vib = []; navigator.vibrate = p => { window.__vib.push(p); return true; }; });
+  assert.strictEqual(await page.textContent('#btn-sound'), 'Tovush: yoqilgan');
+  await page.click('#game-hisob');
+  {
+    const t = await page.textContent('#p-problem');
+    const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    const right = opts.indexOf(String(solve(t)));
+    await page.click('#opt-' + right);
+    await page.clock.runFor(350);
+    const t2 = await page.textContent('#p-problem');
+    const opts2 = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    await page.click('#opt-' + opts2.findIndex(o => o !== String(solve(t2))));
+    await page.clock.runFor(950);
+  }
+  assert.deepStrictEqual(await page.evaluate(() => window.__vib), [15, [30, 40, 30]], 'vibration on right and wrong answers');
+  await page.click('#btn-stop');
+  assert.ok(await page.isVisible('#btn-share'));
+  const href = await page.getAttribute('#btn-share', 'href');
+  assert.ok(href.startsWith('https://t.me/share/url?url=https%3A%2F%2Ft.me%2FAqlrivojlarnirtuvchi_bot&text='), 'share link: ' + href);
+  const shared = decodeURIComponent(href.split('&text=')[1]);
+  assert.ok(/^IQ KIDS, Tez hisob: 1 ta to’g’ri javob, \d+ ball\. Sen nechta topasan\?$/.test(shared), 'share text: ' + shared);
+  await page.click('#btn-again');
+  await page.click('#btn-stop');
+  assert.ok(!(await page.isVisible('#btn-share')), 'nothing to share after an empty round');
+  await page.click('#btn-home');
+  await page.click('#btn-sound');
+  assert.strictEqual(await page.textContent('#btn-sound'), 'Tovush: o’chirilgan');
+  await page.reload(); await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
+  assert.strictEqual(await page.textContent('#btn-sound'), 'Tovush: o’chirilgan', 'sound choice is remembered');
+  await page.click('#lang-ru');
+  assert.strictEqual(await page.textContent('#btn-sound'), 'Звук: выключен');
+  await page.click('#lang-uz');
+  await page.click('#btn-sound');
+
   assert.deepStrictEqual(errors, []);
   console.log('E2E OK');
   await browser.close();

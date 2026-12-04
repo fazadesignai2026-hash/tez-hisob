@@ -58,6 +58,9 @@ p { margin: 0; }
 .stat span { font-size: 13px; color: var(--muted); }
 .stat.streak b { color: var(--streak); }
 button { font: inherit; cursor: pointer; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 14px 16px; font-weight: 600; }
+a.btn { display: block; text-align: center; text-decoration: none; font: inherit; cursor: pointer; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 14px 16px; font-weight: 600; }
+a.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.quiet { padding: 10px 12px; font-size: 14px; font-weight: 400; color: var(--muted); }
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-size: 19px; padding: 18px; }
 .topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-variant-numeric: tabular-nums; }
@@ -135,6 +138,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       <button type="button" id="game-soz"><b data-i18n="g_soz"></b><span class="eg" data-i18n="eg_soz"></span><span class="ds" data-i18n="d_soz"></span><span class="lv" id="lv-soz"></span></button>
     </div>
     <button id="btn-report" type="button" data-i18n="report_btn"></button>
+    <button id="btn-sound" type="button" class="quiet"></button>
   </div>
   <p class="muted small note" data-i18n="privacy"></p>
 </section>
@@ -173,6 +177,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   </div>
   <div class="actions">
     <button class="primary" id="btn-again" type="button" data-i18n="again"></button>
+    <a class="btn" id="btn-share" target="_blank" rel="noopener" href="https://t.me/Aqlrivojlarnirtuvchi_bot" data-i18n="share_btn"></a>
     <button id="btn-report2" type="button" data-i18n="report_btn"></button>
     <button id="btn-home" type="button" data-i18n="home"></button>
   </div>
@@ -218,7 +223,8 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 </script>
 <script>
 (function () {
-  var KEY = 'tezhisob.v1', LANG_KEY = 'tezhisob.lang';
+  var KEY = 'tezhisob.v1', LANG_KEY = 'tezhisob.lang', SOUND_KEY = 'tezhisob.sound';
+  var BOT_URL = 'https://t.me/Aqlrivojlarnirtuvchi_bot';
   var ROUND_MS = 60000;
   var T = {
     uz: {
@@ -235,7 +241,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Qaysi son edi?', fb_ok: 'To’g’ri', fb_no: 'Xato. To’g’ri javob: {a}', stop: 'O’yinni to’xtatish',
       r_title: '{g} · bugungi natija', r_none: 'Bu safar javob berilmadi, natija saqlanmadi.', r_all: 'Hammasi to’g’ri.', r_some: '{t} ta savoldan {c} tasi to’g’ri.',
       r_acc: 'Aniqlik', r_avg: 'Bitta to’g’ri javobga vaqt', r_level: 'Yetgan daraja', r_points: 'Ball', streak: 'Seriya', days: '{n} kun',
-      again: 'Yana o’ynash', home: 'Bosh sahifa',
+      again: 'Yana o’ynash', home: 'Bosh sahifa', share_btn: 'Do’stni chaqirish', share_text: 'IQ KIDS, {g}: {c} ta to’g’ri javob, {p} ball. Sen nechta topasan?', sound_on: 'Tovush: yoqilgan', sound_off: 'Tovush: o’chirilgan',
       for_parents: 'Ota-ona uchun', last7: 'Oxirgi 7 kun', rep_empty: 'Bu o’yin hali o’ynalmagan. Birinchi o’yindan keyin bu yerda natijalar ko’rinadi.',
       rep_days: 'kun mashq qildi', rep_acc: 'aniqlik', rep_total: 'savolga javob berdi', rep_chart: 'Kunlar bo’yicha to’g’ri javoblar',
       rep_first: 'Tezlik: birinchi o’yin', rep_last: 'Tezlik: oxirgi o’yin', rep_change: 'O’zgarish', rep_level: 'Eng yuqori daraja (10 tadan)',
@@ -259,7 +265,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Какое было число?', fb_ok: 'Верно', fb_no: 'Неверно. Правильный ответ: {a}', stop: 'Остановить игру',
       r_title: '{g} · результат за сегодня', r_none: 'В этот раз ответов не было, результат не сохранён.', r_all: 'Всё верно.', r_some: 'Верно {c} из {t}.',
       r_acc: 'Точность', r_avg: 'Время на один верный ответ', r_level: 'Достигнутый уровень', r_points: 'Очки', streak: 'Серия', days: '{n} дн.',
-      again: 'Сыграть ещё', home: 'На главную',
+      again: 'Сыграть ещё', home: 'На главную', share_btn: 'Позвать друга', share_text: 'IQ KIDS, {g}: верных ответов {c}, очков {p}. А сколько наберёшь ты?', sound_on: 'Звук: включён', sound_off: 'Звук: выключен',
       for_parents: 'Для родителей', last7: 'Последние 7 дней', rep_empty: 'В эту игру ещё не играли. После первой игры здесь появятся результаты.',
       rep_days: 'дней с тренировкой', rep_acc: 'точность', rep_total: 'ответов', rep_chart: 'Верные ответы по дням',
       rep_first: 'Скорость: первая игра', rep_last: 'Скорость: последняя игра', rep_change: 'Изменение', rep_level: 'Высший уровень (из 10)',
@@ -283,7 +289,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Which number was it?', fb_ok: 'Correct', fb_no: 'Wrong. The answer is {a}', stop: 'Stop the game',
       r_title: '{g} · today’s result', r_none: 'No answers this time, so nothing was saved.', r_all: 'All correct.', r_some: '{c} of {t} correct.',
       r_acc: 'Accuracy', r_avg: 'Time per correct answer', r_level: 'Level reached', r_points: 'Score', streak: 'Streak', days: '{n} d',
-      again: 'Play again', home: 'Home',
+      again: 'Play again', home: 'Home', share_btn: 'Challenge a friend', share_text: 'IQ KIDS, {g}: {c} correct, {p} points. Can you beat that?', sound_on: 'Sound: on', sound_off: 'Sound: off',
       for_parents: 'For parents', last7: 'Last 7 days', rep_empty: 'This game has not been played yet. Results appear here after the first game.',
       rep_days: 'days practised', rep_acc: 'accuracy', rep_total: 'answers', rep_chart: 'Correct answers by day',
       rep_first: 'Speed: first game', rep_last: 'Speed: latest game', rep_change: 'Change', rep_level: 'Top level (of 10)',
@@ -334,7 +340,35 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     var els = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i18n'));
     LANGS.forEach(function (l) { $('lang-' + l).setAttribute('aria-pressed', l === lang ? 'true' : 'false'); });
+    renderSound();
   }
+
+  // ---- sound and vibration: every call is optional and must never break the game ----
+  var soundOn = true, audio = null;
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) {}
+  function tg() { try { return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null; } catch (e) { return null; } }
+  function inTelegram() { var w = tg(); return !!(w && w.initData); }
+  function unlockAudio() {
+    if (!soundOn || audio) return;
+    try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC(); } catch (e) { audio = null; }
+  }
+  function tone(freq, startAt, dur) {
+    try {
+      var o = audio.createOscillator(), v = audio.createGain(), t0 = audio.currentTime + startAt;
+      o.type = 'sine'; o.frequency.value = freq;
+      v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(v); v.connect(audio.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  function signal(ok) {
+    if (soundOn && audio) { if (ok) { tone(660, 0, 0.09); tone(880, 0.09, 0.12); } else { tone(196, 0, 0.22); } }
+    try {
+      var w = tg();
+      if (inTelegram() && w.HapticFeedback) w.HapticFeedback.notificationOccurred(ok ? 'success' : 'error');
+      else if (navigator.vibrate) navigator.vibrate(ok ? 15 : [30, 40, 30]);
+    } catch (e) {}
+  }
+  function renderSound() { $('btn-sound').textContent = t(soundOn ? 'sound_on' : 'sound_off'); $('btn-sound').setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
 
   var history = loadHistory();
   var g = null, timer = null, lastGame = 'hisob', repGame = null, lastResult = null;
@@ -364,6 +398,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   function start(game) {
     if (typeof game !== 'string') game = lastGame;
     lastGame = game;
+    unlockAudio();
     g = { game: game, level: startLevel(game), topLevel: 1, correct: 0, total: 0, correctMs: 0, score: 0, correctRun: 0, wrongRun: 0, endAt: performance.now() + ROUND_MS, locked: false, q: null, qStart: 0 };
     g.topLevel = g.level;
     $('p-feedback').textContent = '';
@@ -426,11 +461,13 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       g.correctRun++; g.wrongRun = 0;
       $('opt-' + i).classList.add('ok');
       fb.textContent = t('fb_ok'); fb.className = 'feedback ok';
+      signal(true);
     } else {
       g.wrongRun++; g.correctRun = 0;
       $('opt-' + i).classList.add('no');
       $('opt-' + g.q.options.indexOf(g.q.answer)).classList.add('ok');
       fb.textContent = t('fb_no', { a: g.q.answer }); fb.className = 'feedback no';
+      signal(false);
     }
     var n = nextLevel(g.level, g.correctRun, g.wrongRun);
     g.level = n.level; g.correctRun = n.correctRun; g.wrongRun = n.wrongRun;
@@ -472,6 +509,9 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     $('r-level').textContent = s.topLevel;
     $('r-points').textContent = s.score;
     $('r-streak').textContent = t('days', { n: streakDays(history, today()) });
+    var share = $('btn-share');
+    share.hidden = s.total === 0;
+    share.href = 'https://t.me/share/url?url=' + encodeURIComponent(BOT_URL) + '&text=' + encodeURIComponent(t('share_text', { g: t('g_' + s.game), c: s.correct, p: s.score }));
     show('result');
   }
 
@@ -539,6 +579,16 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   });
   LANGS.forEach(function (l) { $('lang-' + l).addEventListener('click', function () { setLang(l); }); });
   $('btn-again').addEventListener('click', start);
+  $('btn-share').addEventListener('click', function (e) {
+    // Inside Telegram open the share sheet in the app itself; elsewhere the plain link works.
+    try { if (inTelegram() && tg().openTelegramLink) { e.preventDefault(); tg().openTelegramLink(this.href); } } catch (err) {}
+  });
+  $('btn-sound').addEventListener('click', function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch (e) {}
+    if (soundOn) { unlockAudio(); tone(660, 0, 0.09); }
+    renderSound();
+  });
   $('btn-stop').addEventListener('click', finish);
   $('btn-report').addEventListener('click', renderReport);
   $('btn-report2').addEventListener('click', renderReport);
