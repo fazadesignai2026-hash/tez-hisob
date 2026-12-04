@@ -287,6 +287,51 @@ function solve(t) {
   await page.click('#lang-uz');
   await page.click('#btn-sound');
 
+
+  // ---- language-learning games ----
+  const L = require('../src/logic.js');
+  const words = L.VOCAB.flat();
+  assert.ok(!(await page.isVisible('#game-til_uz')), 'Uzbek is not offered to an Uzbek interface');
+  assert.ok(await page.isVisible('#game-til_ru') && await page.isVisible('#game-til_en'));
+  assert.strictEqual(await page.textContent('#game-til_en b'), 'Ingliz tili');
+  await page.click('#game-til_en');
+  assert.strictEqual(await page.textContent('#p-hint'), 'So’zning tarjimasini toping');
+  for (let i = 0; i < 18; i++) {
+    const lvl = +(await page.textContent('#p-level'));
+    const prompt = await page.textContent('#p-problem');
+    const row = words.find(r => (lvl > 5 ? r.uz : r.en) === prompt);
+    assert.ok(row, 'level ' + lvl + ' prompt not found: ' + prompt);
+    const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    const fit = await page.$$eval('#p-opts button, #p-problem', bs => bs.every(b => b.scrollWidth <= b.clientWidth + 1));
+    assert.ok(fit, 'vocabulary text overflows: ' + prompt + ' / ' + opts);
+    await page.click('#opt-' + opts.indexOf(lvl > 5 ? row.en : row.uz));
+    assert.strictEqual(await page.textContent('#p-feedback'), 'To’g’ri');
+    await page.clock.runFor(350);
+    if (i === 3) await page.screenshot({ path: '/tmp/shot-til1.png' });
+  }
+  assert.ok(+(await page.textContent('#p-level')) >= 6, 'reaches the reverse direction');
+  await page.screenshot({ path: '/tmp/shot-til2.png' });
+  await page.click('#btn-stop');
+  assert.strictEqual(await page.textContent('#r-score'), '18/18');
+  assert.ok((await page.textContent('#r-game')).startsWith('Ingliz tili'));
+  await page.click('#btn-report2');
+  assert.strictEqual(await page.getAttribute('#rep-g-til_en', 'aria-pressed'), 'true');
+  assert.ok(!(await page.isVisible('#rep-g-til_uz')));
+  await page.click('#btn-home2');
+  await page.screenshot({ path: '/tmp/shot-home3.png', fullPage: true });
+  await page.click('#lang-ru');
+  assert.ok(!(await page.isVisible('#game-til_ru')) && await page.isVisible('#game-til_uz'));
+  await page.click('#game-til_uz');
+  { const prompt = await page.textContent('#p-problem'); assert.ok(words.some(r => r.uz === prompt), 'Russian interface learns Uzbek words: ' + prompt);
+    const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent)); assert.ok(opts.every(o => /^[а-яё ]+$/.test(o)), 'options in Russian: ' + opts); }
+  await page.click('#btn-stop'); await page.click('#btn-home');
+  await page.click('#lang-en');
+  assert.ok(!(await page.isVisible('#game-til_en')) && await page.isVisible('#game-til_ru') && await page.isVisible('#game-til_uz'));
+  const untranslated = await page.$$eval('[data-i18n]', els => els.filter(e => !e.textContent.trim() || e.textContent.includes('undefined')).length);
+  assert.strictEqual(untranslated, 0);
+  await page.click('#lang-uz');
+  assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, 'home overflow with six games');
+
   assert.deepStrictEqual(errors, []);
   console.log('E2E OK');
   await browser.close();

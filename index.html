@@ -136,6 +136,9 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       <button type="button" id="game-mantiq"><b data-i18n="g_mantiq"></b><span class="eg">2, 4, 8, ?</span><span class="ds" data-i18n="d_mantiq"></span><span class="lv" id="lv-mantiq"></span></button>
       <button type="button" id="game-xotira"><b data-i18n="g_xotira"></b><span class="eg">4 9 1 7</span><span class="ds" data-i18n="d_xotira"></span><span class="lv" id="lv-xotira"></span></button>
       <button type="button" id="game-soz"><b data-i18n="g_soz"></b><span class="eg" data-i18n="eg_soz"></span><span class="ds" data-i18n="d_soz"></span><span class="lv" id="lv-soz"></span></button>
+      <button type="button" id="game-til_uz"><b data-i18n="g_til_uz"></b><span class="eg">kitob</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_uz"></span></button>
+      <button type="button" id="game-til_ru"><b data-i18n="g_til_ru"></b><span class="eg">книга</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_ru"></span></button>
+      <button type="button" id="game-til_en"><b data-i18n="g_til_en"></b><span class="eg">book</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_en"></span></button>
     </div>
     <button id="btn-report" type="button" data-i18n="report_btn"></button>
     <button id="btn-sound" type="button" class="quiet"></button>
@@ -191,6 +194,9 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     <button type="button" id="rep-g-mantiq" aria-pressed="false" data-i18n="g_mantiq"></button>
     <button type="button" id="rep-g-xotira" aria-pressed="false" data-i18n="g_xotira"></button>
     <button type="button" id="rep-g-soz" aria-pressed="false" data-i18n="g_soz"></button>
+    <button type="button" id="rep-g-til_uz" aria-pressed="false" data-i18n="g_til_uz"></button>
+    <button type="button" id="rep-g-til_ru" aria-pressed="false" data-i18n="g_til_ru"></button>
+    <button type="button" id="rep-g-til_en" aria-pressed="false" data-i18n="g_til_en"></button>
   </div>
   <p id="rep-empty" class="card" hidden data-i18n="rep_empty"></p>
   <div id="rep-body" class="view">
@@ -429,7 +435,37 @@ function makeWord(level, rng, lang) {
   return { text: sc.join(' '), answer: answer, options: opts };
 }
 
-var GAMES = ['hisob', 'mantiq', 'xotira', 'soz'];
+
+// ---------- Til o'yini: vocabulary in three languages, five tiers from everyday to abstract ----------
+var VOCAB_RAW = [
+  'ona|мать|mother;ota|отец|father;bola|ребёнок|child;do’st|друг|friend;uy|дом|house;suv|вода|water;non|хлеб|bread;sut|молоко|milk;olma|яблоко|apple;mushuk|кошка|cat;it|собака|dog;ot|лошадь|horse;qush|птица|bird;baliq|рыба|fish;kitob|книга|book;maktab|школа|school;qalam|карандаш|pencil;stol|стол|table;eshik|дверь|door;deraza|окно|window;quyosh|солнце|sun;oy|луна|moon;yulduz|звезда|star;daraxt|дерево|tree;gul|цветок|flower',
+  'o’qituvchi|учитель|teacher;o’quvchi|ученик|student;daftar|тетрадь|notebook;dars|урок|lesson;savol|вопрос|question;javob|ответ|answer;shahar|город|city;ko’cha|улица|street;do’kon|магазин|shop;bozor|рынок|market;kasalxona|больница|hospital;mashina|машина|car;poyezd|поезд|train;samolyot|самолёт|airplane;soat|часы|clock;kalit|ключ|key;kiyim|одежда|clothes;oshxona|кухня|kitchen;xona|комната|room;stul|стул|chair;qoshiq|ложка|spoon;pichoq|нож|knife;tuz|соль|salt;shakar|сахар|sugar',
+  'osmon|небо|sky;bulut|облако|cloud;yomg’ir|дождь|rain;qor|снег|snow;shamol|ветер|wind;daryo|река|river;dengiz|море|sea;tog’|гора|mountain;o’rmon|лес|forest;bahor|весна|spring;yoz|лето|summer;kuz|осень|autumn;qish|зима|winter;hafta|неделя|week;yil|год|year;kun|день|day;tun|ночь|night;ertalab|утро|morning;kechqurun|вечер|evening;bugun|сегодня|today;ertaga|завтра|tomorrow;kecha|вчера|yesterday;qishloq|деревня|village;ko’prik|мост|bridge;yo’l|дорога|road',
+  'katta|большой|big;kichik|маленький|small;yangi|новый|new;eski|старый|old;issiq|горячий|hot;sovuq|холодный|cold;tez|быстрый|fast;sekin|медленный|slow;yaxshi|хороший|good;yomon|плохой|bad;chiroyli|красивый|beautiful;qiyin|трудный|difficult;oson|лёгкий|easy;o’qimoq|читать|to read;yozmoq|писать|to write;yugurmoq|бежать|to run;uxlamoq|спать|to sleep;yemoq|есть|to eat;ichmoq|пить|to drink;o’ynamoq|играть|to play;kulmoq|смеяться|to laugh;sotib olmoq|покупать|to buy;ochmoq|открывать|to open;yopmoq|закрывать|to close',
+  'bilim|знание|knowledge;vaqt|время|time;kuch|сила|strength;tinchlik|мир|peace;do’stlik|дружба|friendship;baxt|счастье|happiness;sog’liq|здоровье|health;haqiqat|правда|truth;orzu|мечта|dream;xato|ошибка|mistake;yordam|помощь|help;ish|работа|work;pul|деньги|money;til|язык|language;so’z|слово|word;fikr|мысль|thought;xotira|память|memory;tajriba|опыт|experience;maqsad|цель|goal;sabab|причина|reason;natija|результат|result;kelajak|будущее|future;o’tmish|прошлое|past;tabiat|природа|nature'
+];
+var VOCAB = VOCAB_RAW.map(function (tier) {
+  return tier.split(';').map(function (row) { var p = row.split('|'); return { uz: p[0], ru: p[1], en: p[2] }; });
+});
+var LANG_GAMES = ['til_uz', 'til_ru', 'til_en'];
+// Levels 1-5: read the foreign word, pick the translation. Levels 6-10: the other way round.
+function makeVocab(game, level, rng, lang) {
+  var target = game.slice(4);
+  var native = lang && lang !== target && VOCAB[0][0][lang] ? lang : (target === 'uz' ? 'ru' : 'uz');
+  var tier = VOCAB[(level - 1) % 5];
+  var reverse = level > 5;
+  var from = reverse ? native : target, to = reverse ? target : native;
+  var row = tier[rndInt(rng, 0, tier.length - 1)];
+  var opts = [row[to]], guard = 0;
+  while (opts.length < 4 && guard < 300) {
+    guard++;
+    var other = tier[rndInt(rng, 0, tier.length - 1)][to];
+    if (opts.indexOf(other) === -1) opts.push(other);
+  }
+  return { text: row[from], answer: row[to], options: opts, from: from, to: to };
+}
+
+var GAMES = ['hisob', 'mantiq', 'xotira', 'soz', 'til_uz', 'til_ru', 'til_en'];
 // One entry point for every game. Options and answer are returned as strings.
 function genFor(game, level, rng, lang) {
   rng = rng || Math.random;
@@ -445,6 +481,7 @@ function genFor(game, level, rng, lang) {
     var n = 1; while (set.length < 4) { if (set.indexOf(p.answer + n) === -1) set.push(p.answer + n); n++; }
     q = { text: p.text, answer: String(p.answer), options: set.map(String) };
   } else if (game === 'xotira') { q = makeMemory(lv, rng); }
+  else if (game.indexOf('til_') === 0) { q = makeVocab(game, lv, rng, lang); }
   else { q = makeWord(lv, rng, lang); }
   for (i = q.options.length - 1; i > 0; i--) { j = rndInt(rng, 0, i); t = q.options[i]; q.options[i] = q.options[j]; q.options[j] = t; }
   q.level = lv; q.game = game;
@@ -452,7 +489,7 @@ function genFor(game, level, rng, lang) {
 }
 function forGame(history, game) { return history.filter(function (s) { return (s.game || 'hisob') === game; }); }
 
-if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
+if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, VOCAB: VOCAB, LANG_GAMES: LANG_GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
 
 </script>
 <script>
@@ -463,10 +500,11 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
   var T = {
     uz: {
       tagline: 'Bepul sinov versiyasi · 11–17 yosh',
-      intro: 'Kuniga 5 daqiqa aql mashqi. To’rtta qisqa o’yin: hisob, mantiq, xotira va so’z. Har biri 60 soniya davom etadi, qiyinlik javoblaringizga qarab o’zi moslashadi.',
+      intro: 'Kuniga 5 daqiqa aql mashqi. Hisob, mantiq, xotira va so’z o’yinlari, yana rus va ingliz tili so’zlari. Har o’yin 60 soniya davom etadi, qiyinlik javoblaringizga qarab o’zi moslashadi.',
       st_streak: 'kun ketma-ket', st_level: 'eng yuqori daraja', st_best: 'eng yaxshi ball',
       today_done: 'Bugungi mashq bajarildi. Yana o’ynasangiz ham bo’ladi.', today_keep: 'Seriyani saqlash uchun bugun bir marta o’ynang.', today_first: 'Bugungi birinchi o’yiningizni boshlang.',
       g_hisob: 'Tez hisob', g_mantiq: 'Mantiq zanjiri', g_xotira: 'Xotira', g_soz: 'So’z o’yini',
+      g_til_uz: 'O’zbek tili', g_til_ru: 'Rus tili', g_til_en: 'Ingliz tili', d_til: 'So’zning tarjimasini toping', h_til: 'So’zning tarjimasini toping',
       d_hisob: 'Misollarni tez yeching', d_mantiq: 'Keyingi sonni toping', d_xotira: 'Sonlarni eslab qoling', d_soz: 'Harflardan so’z toping', eg_soz: 'T B I K O',
       lv_top: 'eng yuqori: {n}-daraja', lv_none: 'hali o’ynalmagan',
       report_btn: 'Ota-ona uchun hisobot', privacy: 'Ism, telefon yoki boshqa shaxsiy ma’lumot so’ralmaydi. Natijalar faqat shu qurilmada saqlanadi.',
@@ -487,10 +525,11 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     },
     ru: {
       tagline: 'Бесплатная пробная версия · 11–17 лет',
-      intro: '5 минут тренировки ума в день. Четыре коротких игры: счёт, логика, память и слова. Каждая длится 60 секунд, сложность подстраивается под ваши ответы.',
+      intro: '5 минут тренировки ума в день. Счёт, логика, память и слова, а ещё узбекские и английские слова. Каждая игра длится 60 секунд, сложность подстраивается под ваши ответы.',
       st_streak: 'дней подряд', st_level: 'высший уровень', st_best: 'лучший счёт',
       today_done: 'Сегодняшняя тренировка выполнена. Можно сыграть ещё.', today_keep: 'Сыграйте сегодня один раз, чтобы сохранить серию.', today_first: 'Начните первую игру на сегодня.',
       g_hisob: 'Быстрый счёт', g_mantiq: 'Логическая цепочка', g_xotira: 'Память', g_soz: 'Слова',
+      g_til_uz: 'Узбекский язык', g_til_ru: 'Русский язык', g_til_en: 'Английский язык', d_til: 'Найдите перевод слова', h_til: 'Найдите перевод слова',
       d_hisob: 'Решайте примеры на скорость', d_mantiq: 'Найдите следующее число', d_xotira: 'Запомните числа', d_soz: 'Соберите слово из букв', eg_soz: 'Г А К Н И',
       lv_top: 'рекорд: уровень {n}', lv_none: 'ещё не играли',
       report_btn: 'Отчёт для родителей', privacy: 'Имя, телефон и другие личные данные не запрашиваются. Результаты хранятся только на этом устройстве.',
@@ -511,10 +550,11 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     },
     en: {
       tagline: 'Free trial version · ages 11–17',
-      intro: 'Five minutes of brain practice a day. Four short games: math, logic, memory and words. Each one lasts 60 seconds, and the difficulty adjusts to your answers.',
+      intro: 'Five minutes of brain practice a day. Math, logic, memory and word games, plus Uzbek and Russian vocabulary. Each game lasts 60 seconds, and the difficulty adjusts to your answers.',
       st_streak: 'days in a row', st_level: 'top level', st_best: 'best score',
       today_done: 'Today’s practice is done. You can play again.', today_keep: 'Play once today to keep your streak.', today_first: 'Start your first game of the day.',
       g_hisob: 'Quick math', g_mantiq: 'Number chain', g_xotira: 'Memory', g_soz: 'Words',
+      g_til_uz: 'Uzbek', g_til_ru: 'Russian', g_til_en: 'English', d_til: 'Find the translation', h_til: 'Find the translation',
       d_hisob: 'Solve sums against the clock', d_mantiq: 'Find the next number', d_xotira: 'Remember the digits', d_soz: 'Unscramble the letters', eg_soz: 'K O B O',
       lv_top: 'best: level {n}', lv_none: 'not played yet',
       report_btn: 'Report for parents', privacy: 'No name, phone number or other personal data is asked for. Results are stored only on this device.',
@@ -574,6 +614,8 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     var els = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i18n'));
     LANGS.forEach(function (l) { $('lang-' + l).setAttribute('aria-pressed', l === lang ? 'true' : 'false'); });
+    LANG_GAMES.forEach(function (k) { var same = k === 'til_' + lang; $('game-' + k).hidden = same; $('rep-g-' + k).hidden = same; });
+    if (repGame === 'til_' + lang) repGame = null;
     renderSound();
   }
 
@@ -659,7 +701,7 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     g.locked = true;
     $('p-problem').textContent = q.text;
     $('p-problem').className = sizeClass(q.text);
-    $('p-hint').textContent = t('h_' + g.game);
+    $('p-hint').textContent = t(g.game.indexOf('til_') === 0 ? 'h_til' : 'h_' + g.game);
     $('p-level').textContent = g.level;
     $('p-correct').textContent = g.correct;
     for (var i = 0; i < 4; i++) {
@@ -752,6 +794,7 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
   function renderReport(game) {
     if (typeof game === 'string') repGame = game;
     if (!repGame) repGame = history.length ? (history[history.length - 1].game || 'hisob') : 'hisob';
+    if (repGame === 'til_' + lang) repGame = 'hisob';
     GAMES.forEach(function (k) { $('rep-g-' + k).setAttribute('aria-pressed', k === repGame ? 'true' : 'false'); });
     var s = summarize(forGame(history, repGame), today());
     var has = s.sessionsAll > 0;

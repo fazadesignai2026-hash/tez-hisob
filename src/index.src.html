@@ -136,6 +136,9 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       <button type="button" id="game-mantiq"><b data-i18n="g_mantiq"></b><span class="eg">2, 4, 8, ?</span><span class="ds" data-i18n="d_mantiq"></span><span class="lv" id="lv-mantiq"></span></button>
       <button type="button" id="game-xotira"><b data-i18n="g_xotira"></b><span class="eg">4 9 1 7</span><span class="ds" data-i18n="d_xotira"></span><span class="lv" id="lv-xotira"></span></button>
       <button type="button" id="game-soz"><b data-i18n="g_soz"></b><span class="eg" data-i18n="eg_soz"></span><span class="ds" data-i18n="d_soz"></span><span class="lv" id="lv-soz"></span></button>
+      <button type="button" id="game-til_uz"><b data-i18n="g_til_uz"></b><span class="eg">kitob</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_uz"></span></button>
+      <button type="button" id="game-til_ru"><b data-i18n="g_til_ru"></b><span class="eg">книга</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_ru"></span></button>
+      <button type="button" id="game-til_en"><b data-i18n="g_til_en"></b><span class="eg">book</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_en"></span></button>
     </div>
     <button id="btn-report" type="button" data-i18n="report_btn"></button>
     <button id="btn-sound" type="button" class="quiet"></button>
@@ -191,6 +194,9 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     <button type="button" id="rep-g-mantiq" aria-pressed="false" data-i18n="g_mantiq"></button>
     <button type="button" id="rep-g-xotira" aria-pressed="false" data-i18n="g_xotira"></button>
     <button type="button" id="rep-g-soz" aria-pressed="false" data-i18n="g_soz"></button>
+    <button type="button" id="rep-g-til_uz" aria-pressed="false" data-i18n="g_til_uz"></button>
+    <button type="button" id="rep-g-til_ru" aria-pressed="false" data-i18n="g_til_ru"></button>
+    <button type="button" id="rep-g-til_en" aria-pressed="false" data-i18n="g_til_en"></button>
   </div>
   <p id="rep-empty" class="card" hidden data-i18n="rep_empty"></p>
   <div id="rep-body" class="view">
@@ -229,10 +235,11 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   var T = {
     uz: {
       tagline: 'Bepul sinov versiyasi · 11–17 yosh',
-      intro: 'Kuniga 5 daqiqa aql mashqi. To’rtta qisqa o’yin: hisob, mantiq, xotira va so’z. Har biri 60 soniya davom etadi, qiyinlik javoblaringizga qarab o’zi moslashadi.',
+      intro: 'Kuniga 5 daqiqa aql mashqi. Hisob, mantiq, xotira va so’z o’yinlari, yana rus va ingliz tili so’zlari. Har o’yin 60 soniya davom etadi, qiyinlik javoblaringizga qarab o’zi moslashadi.',
       st_streak: 'kun ketma-ket', st_level: 'eng yuqori daraja', st_best: 'eng yaxshi ball',
       today_done: 'Bugungi mashq bajarildi. Yana o’ynasangiz ham bo’ladi.', today_keep: 'Seriyani saqlash uchun bugun bir marta o’ynang.', today_first: 'Bugungi birinchi o’yiningizni boshlang.',
       g_hisob: 'Tez hisob', g_mantiq: 'Mantiq zanjiri', g_xotira: 'Xotira', g_soz: 'So’z o’yini',
+      g_til_uz: 'O’zbek tili', g_til_ru: 'Rus tili', g_til_en: 'Ingliz tili', d_til: 'So’zning tarjimasini toping', h_til: 'So’zning tarjimasini toping',
       d_hisob: 'Misollarni tez yeching', d_mantiq: 'Keyingi sonni toping', d_xotira: 'Sonlarni eslab qoling', d_soz: 'Harflardan so’z toping', eg_soz: 'T B I K O',
       lv_top: 'eng yuqori: {n}-daraja', lv_none: 'hali o’ynalmagan',
       report_btn: 'Ota-ona uchun hisobot', privacy: 'Ism, telefon yoki boshqa shaxsiy ma’lumot so’ralmaydi. Natijalar faqat shu qurilmada saqlanadi.',
@@ -253,10 +260,11 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     },
     ru: {
       tagline: 'Бесплатная пробная версия · 11–17 лет',
-      intro: '5 минут тренировки ума в день. Четыре коротких игры: счёт, логика, память и слова. Каждая длится 60 секунд, сложность подстраивается под ваши ответы.',
+      intro: '5 минут тренировки ума в день. Счёт, логика, память и слова, а ещё узбекские и английские слова. Каждая игра длится 60 секунд, сложность подстраивается под ваши ответы.',
       st_streak: 'дней подряд', st_level: 'высший уровень', st_best: 'лучший счёт',
       today_done: 'Сегодняшняя тренировка выполнена. Можно сыграть ещё.', today_keep: 'Сыграйте сегодня один раз, чтобы сохранить серию.', today_first: 'Начните первую игру на сегодня.',
       g_hisob: 'Быстрый счёт', g_mantiq: 'Логическая цепочка', g_xotira: 'Память', g_soz: 'Слова',
+      g_til_uz: 'Узбекский язык', g_til_ru: 'Русский язык', g_til_en: 'Английский язык', d_til: 'Найдите перевод слова', h_til: 'Найдите перевод слова',
       d_hisob: 'Решайте примеры на скорость', d_mantiq: 'Найдите следующее число', d_xotira: 'Запомните числа', d_soz: 'Соберите слово из букв', eg_soz: 'Г А К Н И',
       lv_top: 'рекорд: уровень {n}', lv_none: 'ещё не играли',
       report_btn: 'Отчёт для родителей', privacy: 'Имя, телефон и другие личные данные не запрашиваются. Результаты хранятся только на этом устройстве.',
@@ -277,10 +285,11 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     },
     en: {
       tagline: 'Free trial version · ages 11–17',
-      intro: 'Five minutes of brain practice a day. Four short games: math, logic, memory and words. Each one lasts 60 seconds, and the difficulty adjusts to your answers.',
+      intro: 'Five minutes of brain practice a day. Math, logic, memory and word games, plus Uzbek and Russian vocabulary. Each game lasts 60 seconds, and the difficulty adjusts to your answers.',
       st_streak: 'days in a row', st_level: 'top level', st_best: 'best score',
       today_done: 'Today’s practice is done. You can play again.', today_keep: 'Play once today to keep your streak.', today_first: 'Start your first game of the day.',
       g_hisob: 'Quick math', g_mantiq: 'Number chain', g_xotira: 'Memory', g_soz: 'Words',
+      g_til_uz: 'Uzbek', g_til_ru: 'Russian', g_til_en: 'English', d_til: 'Find the translation', h_til: 'Find the translation',
       d_hisob: 'Solve sums against the clock', d_mantiq: 'Find the next number', d_xotira: 'Remember the digits', d_soz: 'Unscramble the letters', eg_soz: 'K O B O',
       lv_top: 'best: level {n}', lv_none: 'not played yet',
       report_btn: 'Report for parents', privacy: 'No name, phone number or other personal data is asked for. Results are stored only on this device.',
@@ -340,6 +349,8 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     var els = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i18n'));
     LANGS.forEach(function (l) { $('lang-' + l).setAttribute('aria-pressed', l === lang ? 'true' : 'false'); });
+    LANG_GAMES.forEach(function (k) { var same = k === 'til_' + lang; $('game-' + k).hidden = same; $('rep-g-' + k).hidden = same; });
+    if (repGame === 'til_' + lang) repGame = null;
     renderSound();
   }
 
@@ -425,7 +436,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     g.locked = true;
     $('p-problem').textContent = q.text;
     $('p-problem').className = sizeClass(q.text);
-    $('p-hint').textContent = t('h_' + g.game);
+    $('p-hint').textContent = t(g.game.indexOf('til_') === 0 ? 'h_til' : 'h_' + g.game);
     $('p-level').textContent = g.level;
     $('p-correct').textContent = g.correct;
     for (var i = 0; i < 4; i++) {
@@ -518,6 +529,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   function renderReport(game) {
     if (typeof game === 'string') repGame = game;
     if (!repGame) repGame = history.length ? (history[history.length - 1].game || 'hisob') : 'hisob';
+    if (repGame === 'til_' + lang) repGame = 'hisob';
     GAMES.forEach(function (k) { $('rep-g-' + k).setAttribute('aria-pressed', k === repGame ? 'true' : 'false'); });
     var s = summarize(forGame(history, repGame), today());
     var has = s.sessionsAll > 0;

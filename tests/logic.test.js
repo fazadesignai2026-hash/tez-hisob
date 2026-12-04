@@ -46,7 +46,7 @@ function nextOfSeq(terms) { return null; }
 for (const game of L.GAMES) {
   for (let lv = 1; lv <= 10; lv++) {
     for (let i = 0; i < 2000; i++) {
-      const q = L.genFor(game, lv);
+      const q = L.genFor(game, lv, undefined, game === 'til_uz' ? 'ru' : 'uz');
       assert.strictEqual(q.options.length, 4, game + ' options');
       assert.strictEqual(new Set(q.options).size, 4, game + ' duplicate options ' + q.options);
       assert.ok(q.options.includes(q.answer), game + ' answer missing');
@@ -105,4 +105,32 @@ assert.ok(L.WORDLISTS.ru.every(w => /^[А-Я]+$/.test(w)), 'ru letters');
 assert.ok(L.WORDLISTS.en.every(w => /^[A-Z]+$/.test(w)), 'en letters');
 assert.ok(L.WORDLISTS.uz.every(w => /^[A-Z’]+$/.test(w)), 'uz letters');
 assert.deepStrictEqual(L.wordTokens('SCHOOL', 'en'), ['S', 'C', 'H', 'O', 'O', 'L']);
+
+// ---- vocabulary game ----
+const rows = L.VOCAB.flat();
+assert.strictEqual(L.VOCAB.length, 5);
+for (const lg of ['uz', 'ru', 'en']) {
+  assert.strictEqual(new Set(rows.map(r => r[lg])).size, rows.length, 'a word appears twice in ' + lg);
+  assert.ok(rows.every(r => r[lg] && r[lg].trim() === r[lg]), 'empty or padded word in ' + lg);
+}
+assert.ok(L.VOCAB.every(tier => tier.length >= 20), 'tier too small');
+assert.ok(rows.every(r => /^[а-яё ]+$/.test(r.ru)), 'ru letters');
+assert.ok(rows.every(r => /^[a-z ]+$/.test(r.en)), 'en letters');
+assert.ok(rows.every(r => /^[a-z’ ]+$/.test(r.uz)), 'uz letters');
+for (const target of ['uz', 'ru', 'en']) for (const native of ['uz', 'ru', 'en']) {
+  if (target === native) continue;
+  for (let lv = 1; lv <= 10; lv++) for (let i = 0; i < 400; i++) {
+    const q = L.genFor('til_' + target, lv, undefined, native);
+    const from = lv > 5 ? native : target, to = lv > 5 ? target : native;
+    const row = rows.find(r => r[from] === q.text);
+    assert.ok(row, 'prompt is not a ' + from + ' word: ' + q.text);
+    assert.strictEqual(q.answer, row[to], 'wrong translation for ' + q.text);
+    assert.strictEqual(new Set(q.options).size, 4);
+    assert.ok(q.options.includes(q.answer));
+    assert.ok(q.options.every(o => rows.some(r => r[to] === o)), 'option in the wrong language: ' + q.options);
+    assert.ok(L.VOCAB[(lv - 1) % 5].includes(row), 'word from the wrong tier');
+  }
+}
+// same language as the interface falls back to another native language instead of asking word = word
+{ const q = L.genFor('til_uz', 1, undefined, 'uz'); assert.notStrictEqual(q.text, q.answer); }
 console.log('OK', n, 'math questions and 80000 new-game questions checked');

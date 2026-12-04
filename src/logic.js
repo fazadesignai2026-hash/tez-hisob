@@ -208,7 +208,37 @@ function makeWord(level, rng, lang) {
   return { text: sc.join(' '), answer: answer, options: opts };
 }
 
-var GAMES = ['hisob', 'mantiq', 'xotira', 'soz'];
+
+// ---------- Til o'yini: vocabulary in three languages, five tiers from everyday to abstract ----------
+var VOCAB_RAW = [
+  'ona|мать|mother;ota|отец|father;bola|ребёнок|child;do’st|друг|friend;uy|дом|house;suv|вода|water;non|хлеб|bread;sut|молоко|milk;olma|яблоко|apple;mushuk|кошка|cat;it|собака|dog;ot|лошадь|horse;qush|птица|bird;baliq|рыба|fish;kitob|книга|book;maktab|школа|school;qalam|карандаш|pencil;stol|стол|table;eshik|дверь|door;deraza|окно|window;quyosh|солнце|sun;oy|луна|moon;yulduz|звезда|star;daraxt|дерево|tree;gul|цветок|flower',
+  'o’qituvchi|учитель|teacher;o’quvchi|ученик|student;daftar|тетрадь|notebook;dars|урок|lesson;savol|вопрос|question;javob|ответ|answer;shahar|город|city;ko’cha|улица|street;do’kon|магазин|shop;bozor|рынок|market;kasalxona|больница|hospital;mashina|машина|car;poyezd|поезд|train;samolyot|самолёт|airplane;soat|часы|clock;kalit|ключ|key;kiyim|одежда|clothes;oshxona|кухня|kitchen;xona|комната|room;stul|стул|chair;qoshiq|ложка|spoon;pichoq|нож|knife;tuz|соль|salt;shakar|сахар|sugar',
+  'osmon|небо|sky;bulut|облако|cloud;yomg’ir|дождь|rain;qor|снег|snow;shamol|ветер|wind;daryo|река|river;dengiz|море|sea;tog’|гора|mountain;o’rmon|лес|forest;bahor|весна|spring;yoz|лето|summer;kuz|осень|autumn;qish|зима|winter;hafta|неделя|week;yil|год|year;kun|день|day;tun|ночь|night;ertalab|утро|morning;kechqurun|вечер|evening;bugun|сегодня|today;ertaga|завтра|tomorrow;kecha|вчера|yesterday;qishloq|деревня|village;ko’prik|мост|bridge;yo’l|дорога|road',
+  'katta|большой|big;kichik|маленький|small;yangi|новый|new;eski|старый|old;issiq|горячий|hot;sovuq|холодный|cold;tez|быстрый|fast;sekin|медленный|slow;yaxshi|хороший|good;yomon|плохой|bad;chiroyli|красивый|beautiful;qiyin|трудный|difficult;oson|лёгкий|easy;o’qimoq|читать|to read;yozmoq|писать|to write;yugurmoq|бежать|to run;uxlamoq|спать|to sleep;yemoq|есть|to eat;ichmoq|пить|to drink;o’ynamoq|играть|to play;kulmoq|смеяться|to laugh;sotib olmoq|покупать|to buy;ochmoq|открывать|to open;yopmoq|закрывать|to close',
+  'bilim|знание|knowledge;vaqt|время|time;kuch|сила|strength;tinchlik|мир|peace;do’stlik|дружба|friendship;baxt|счастье|happiness;sog’liq|здоровье|health;haqiqat|правда|truth;orzu|мечта|dream;xato|ошибка|mistake;yordam|помощь|help;ish|работа|work;pul|деньги|money;til|язык|language;so’z|слово|word;fikr|мысль|thought;xotira|память|memory;tajriba|опыт|experience;maqsad|цель|goal;sabab|причина|reason;natija|результат|result;kelajak|будущее|future;o’tmish|прошлое|past;tabiat|природа|nature'
+];
+var VOCAB = VOCAB_RAW.map(function (tier) {
+  return tier.split(';').map(function (row) { var p = row.split('|'); return { uz: p[0], ru: p[1], en: p[2] }; });
+});
+var LANG_GAMES = ['til_uz', 'til_ru', 'til_en'];
+// Levels 1-5: read the foreign word, pick the translation. Levels 6-10: the other way round.
+function makeVocab(game, level, rng, lang) {
+  var target = game.slice(4);
+  var native = lang && lang !== target && VOCAB[0][0][lang] ? lang : (target === 'uz' ? 'ru' : 'uz');
+  var tier = VOCAB[(level - 1) % 5];
+  var reverse = level > 5;
+  var from = reverse ? native : target, to = reverse ? target : native;
+  var row = tier[rndInt(rng, 0, tier.length - 1)];
+  var opts = [row[to]], guard = 0;
+  while (opts.length < 4 && guard < 300) {
+    guard++;
+    var other = tier[rndInt(rng, 0, tier.length - 1)][to];
+    if (opts.indexOf(other) === -1) opts.push(other);
+  }
+  return { text: row[from], answer: row[to], options: opts, from: from, to: to };
+}
+
+var GAMES = ['hisob', 'mantiq', 'xotira', 'soz', 'til_uz', 'til_ru', 'til_en'];
 // One entry point for every game. Options and answer are returned as strings.
 function genFor(game, level, rng, lang) {
   rng = rng || Math.random;
@@ -224,6 +254,7 @@ function genFor(game, level, rng, lang) {
     var n = 1; while (set.length < 4) { if (set.indexOf(p.answer + n) === -1) set.push(p.answer + n); n++; }
     q = { text: p.text, answer: String(p.answer), options: set.map(String) };
   } else if (game === 'xotira') { q = makeMemory(lv, rng); }
+  else if (game.indexOf('til_') === 0) { q = makeVocab(game, lv, rng, lang); }
   else { q = makeWord(lv, rng, lang); }
   for (i = q.options.length - 1; i > 0; i--) { j = rndInt(rng, 0, i); t = q.options[i]; q.options[i] = q.options[j]; q.options[j] = t; }
   q.level = lv; q.game = game;
@@ -231,4 +262,4 @@ function genFor(game, level, rng, lang) {
 }
 function forGame(history, game) { return history.filter(function (s) { return (s.game || 'hisob') === game; }); }
 
-if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
+if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, VOCAB: VOCAB, LANG_GAMES: LANG_GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
