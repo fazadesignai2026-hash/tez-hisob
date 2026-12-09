@@ -133,4 +133,26 @@ for (const target of ['uz', 'ru', 'en']) for (const native of ['uz', 'ru', 'en']
 }
 // same language as the interface falls back to another native language instead of asking word = word
 { const q = L.genFor('til_uz', 1, undefined, 'uz'); assert.notStrictEqual(q.text, q.answer); }
+
+// ---- ranking helpers ----
+assert.strictEqual(L.nickFor(0), 'Tez Burgut 10');
+assert.strictEqual(L.nickFor(123456789), L.nickFor(123456789));
+assert.ok(/^[A-Z][a-z’]+ [A-Z][a-z’]+ \d\d$/.test(L.nickFor(7861942113)), L.nickFor(7861942113));
+assert.ok(new Set(Array.from({ length: 15120 }, (_, i) => L.nickFor(i))).size === 15120, 'nicknames repeat too early');
+assert.strictEqual(L.weekStart('2026-12-09'), '2026-12-07'); // Wednesday -> Monday
+assert.strictEqual(L.weekStart('2026-12-07'), '2026-12-07');
+assert.strictEqual(L.weekStart('2026-12-13'), '2026-12-07'); // Sunday belongs to the same week
+assert.strictEqual(L.weekStart('2027-01-01'), '2026-12-28');
+{
+  const hh = [
+    { date: '2026-12-06', game: 'hisob', score: 999 },               // last week
+    { date: '2026-12-07', game: 'hisob', score: 100 }, { date: '2026-12-07', game: 'hisob', score: 300 }, { date: '2026-12-07', game: 'soz', score: 50 },
+    { date: '2026-12-09', score: 200 }, { date: '2026-12-09', game: 'hisob', score: 150 }, { date: '2026-12-09', game: 'til_en', score: 0 }
+  ];
+  assert.strictEqual(L.dayPoints(hh, '2026-12-07'), 350);
+  assert.strictEqual(L.dayPoints(hh, '2026-12-09'), 200);
+  assert.strictEqual(L.weekPoints(hh, '2026-12-09'), 550);
+  assert.strictEqual(L.weekPoints(hh, '2026-12-06'), 999);
+  assert.strictEqual(L.weekPoints([], '2026-12-09'), 0);
+}
 console.log('OK', n, 'math questions and 80000 new-game questions checked');

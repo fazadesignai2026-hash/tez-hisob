@@ -33,7 +33,10 @@ function solve(t) {
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
   await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
 
-  // Home
+  // Home: without a server address the ranking card shows only this device's own points
+  assert.ok((await page.textContent('#b-note')).includes('tez orada ochiladi'));
+  assert.ok(/^[A-Z][a-z’]+ [A-Z][a-z’]+ \d\d · 0 ball$/.test(await page.textContent('#b-me')), await page.textContent('#b-me'));
+  assert.ok(!(await page.isVisible('#b-list')));
   assert.ok(await page.isVisible('#v-home'));
   assert.ok(!(await page.isVisible('#v-play')));
   assert.strictEqual(await page.textContent('#h-streak'), '0');

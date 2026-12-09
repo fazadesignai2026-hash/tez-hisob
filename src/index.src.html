@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IQ KIDS</title>
+<!-- Address of the ranking server, e.g. https://api.example.uz . Empty: the shared ranking stays closed. -->
+<meta name="iqkids-api" content="">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Rubik:wght@600;800&display=swap">
 <style>
@@ -89,6 +91,15 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 .langs { display: flex; gap: 4px; flex: none; }
 .langs button { padding: 6px 9px; font-size: 13px; border-radius: 10px; }
 .langs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.board li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; font-variant-numeric: tabular-nums; }
+.board li:first-child { border-top: 0; }
+.board .rk { width: 24px; flex: none; color: var(--muted); font-weight: 600; }
+.board .nk { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.board .pt { flex: none; font-weight: 600; }
+.board li.me { font-weight: 700; }
+.board li.me .nk::after { content: none; }
+.board .you { font-size: 12px; font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: 8px; padding: 1px 7px; margin-left: 6px; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .seg button { padding: 10px 8px; font-size: 15px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -140,10 +151,17 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       <button type="button" id="game-til_ru"><b data-i18n="g_til_ru"></b><span class="eg">книга</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_ru"></span></button>
       <button type="button" id="game-til_en"><b data-i18n="g_til_en"></b><span class="eg">book</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_en"></span></button>
     </div>
+    <div class="card" id="board">
+      <p><b data-i18n="b_title"></b></p>
+      <p id="b-me"></p>
+      <ol class="board" id="b-list" hidden></ol>
+      <p class="small" id="b-champ" hidden></p>
+      <p class="muted small" id="b-note"></p>
+    </div>
     <button id="btn-report" type="button" data-i18n="report_btn"></button>
     <button id="btn-sound" type="button" class="quiet"></button>
   </div>
-  <p class="muted small note" data-i18n="privacy"></p>
+  <p class="muted small note" id="privacy"></p>
 </section>
 
 <section class="view" id="v-play" hidden>
@@ -230,7 +248,8 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 </script>
 <script>
 (function () {
-  var KEY = 'tezhisob.v1', LANG_KEY = 'tezhisob.lang', SOUND_KEY = 'tezhisob.sound';
+  var KEY = 'tezhisob.v1', LANG_KEY = 'tezhisob.lang', SOUND_KEY = 'tezhisob.sound', SEED_KEY = 'tezhisob.seed';
+  var API_URL = ((document.querySelector('meta[name="iqkids-api"]') || {}).content || '').replace(/\/+$/, '');
   var BOT_URL = 'https://t.me/Aqlrivojlarnirtuvchi_bot';
   var ROUND_MS = 60000;
   var T = {
@@ -249,7 +268,11 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Qaysi son edi?', fb_ok: 'To’g’ri', fb_no: 'Xato. To’g’ri javob: {a}', stop: 'O’yinni to’xtatish',
       r_title: '{g} · bugungi natija', r_none: 'Bu safar javob berilmadi, natija saqlanmadi.', r_all: 'Hammasi to’g’ri.', r_some: '{t} ta savoldan {c} tasi to’g’ri.',
       r_acc: 'Aniqlik', r_avg: 'Bitta to’g’ri javobga vaqt', r_level: 'Yetgan daraja', r_points: 'Ball', streak: 'Seriya', days: '{n} kun',
-      again: 'Yana o’ynash', home: 'Bosh sahifa', share_btn: 'Do’stni chaqirish', share_text: 'IQ KIDS, {g}: {c} ta to’g’ri javob, {p} ball. Sen nechta topasan?', listen: 'Tinglash', sound_on: 'Tovush: yoqilgan', sound_off: 'Tovush: o’chirilgan',
+      again: 'Yana o’ynash', home: 'Bosh sahifa', share_btn: 'Do’stni chaqirish', share_text: 'IQ KIDS, {g}: {c} ta to’g’ri javob, {p} ball. Sen nechta topasan?', listen: 'Tinglash', sound_on: 'Tovush: yoqilgan',
+      privacy_online: 'Ism va telefon so’ralmaydi. Reyting uchun ballaringiz va Telegram raqamingiz serverda saqlanadi; boshqalarga faqat taxallusingiz ko’rinadi.',
+      b_title: 'Shu hafta reytingi', b_me: '{nick} · {p} ball', b_me_rank: '{nick} · {p} ball · {r}-o’rin', b_champ: 'Kun chempioni: {nick}, {p} ball', b_you: 'siz',
+      b_soon: 'Umumiy reyting tez orada ochiladi. Hozircha bu sizning shu haftadagi ballingiz.', b_tg: 'Umumiy reyting Telegram ichida ko’rinadi. Bu sizning shu haftadagi ballingiz.', b_fail: 'Reytingni yuklab bo’lmadi. Keyinroq urinib ko’ring.',
+      b_rule: 'Har kuni har o’yindagi eng yaxshi natijangiz qo’shiladi. Reyting har dushanba yangidan boshlanadi.', b_empty: 'Bu hafta hali hech kim o’ynamadi. Birinchi bo’ling.', b_count: 'Bu hafta {n} o’yinchi qatnashmoqda.', sound_off: 'Tovush: o’chirilgan',
       for_parents: 'Ota-ona uchun', last7: 'Oxirgi 7 kun', rep_empty: 'Bu o’yin hali o’ynalmagan. Birinchi o’yindan keyin bu yerda natijalar ko’rinadi.',
       rep_days: 'kun mashq qildi', rep_acc: 'aniqlik', rep_total: 'savolga javob berdi', rep_chart: 'Kunlar bo’yicha to’g’ri javoblar',
       rep_first: 'Tezlik: birinchi o’yin', rep_last: 'Tezlik: oxirgi o’yin', rep_change: 'O’zgarish', rep_level: 'Eng yuqori daraja (10 tadan)',
@@ -274,7 +297,11 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Какое было число?', fb_ok: 'Верно', fb_no: 'Неверно. Правильный ответ: {a}', stop: 'Остановить игру',
       r_title: '{g} · результат за сегодня', r_none: 'В этот раз ответов не было, результат не сохранён.', r_all: 'Всё верно.', r_some: 'Верно {c} из {t}.',
       r_acc: 'Точность', r_avg: 'Время на один верный ответ', r_level: 'Достигнутый уровень', r_points: 'Очки', streak: 'Серия', days: '{n} дн.',
-      again: 'Сыграть ещё', home: 'На главную', share_btn: 'Позвать друга', share_text: 'IQ KIDS, {g}: верных ответов {c}, очков {p}. А сколько наберёшь ты?', listen: 'Послушать', sound_on: 'Звук: включён', sound_off: 'Звук: выключен',
+      again: 'Сыграть ещё', home: 'На главную', share_btn: 'Позвать друга', share_text: 'IQ KIDS, {g}: верных ответов {c}, очков {p}. А сколько наберёшь ты?', listen: 'Послушать', sound_on: 'Звук: включён',
+      privacy_online: 'Имя и телефон не запрашиваются. Для рейтинга на сервере хранятся ваши очки и номер аккаунта Telegram; другим виден только псевдоним.',
+      b_title: 'Рейтинг недели', b_me: '{nick} · очков: {p}', b_me_rank: '{nick} · очков: {p} · место: {r}', b_champ: 'Чемпион дня: {nick}, очков: {p}', b_you: 'вы',
+      b_soon: 'Общий рейтинг скоро откроется. Пока здесь ваши очки за эту неделю.', b_tg: 'Общий рейтинг виден внутри Telegram. Здесь ваши очки за эту неделю.', b_fail: 'Не удалось загрузить рейтинг. Попробуйте позже.',
+      b_rule: 'Каждый день засчитывается лучший результат в каждой игре. Каждый понедельник рейтинг начинается заново.', b_empty: 'На этой неделе ещё никто не играл. Будьте первым.', b_count: 'Игроков на этой неделе: {n}.', sound_off: 'Звук: выключен',
       for_parents: 'Для родителей', last7: 'Последние 7 дней', rep_empty: 'В эту игру ещё не играли. После первой игры здесь появятся результаты.',
       rep_days: 'дней с тренировкой', rep_acc: 'точность', rep_total: 'ответов', rep_chart: 'Верные ответы по дням',
       rep_first: 'Скорость: первая игра', rep_last: 'Скорость: последняя игра', rep_change: 'Изменение', rep_level: 'Высший уровень (из 10)',
@@ -299,7 +326,11 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       ask_memory: 'Which number was it?', fb_ok: 'Correct', fb_no: 'Wrong. The answer is {a}', stop: 'Stop the game',
       r_title: '{g} · today’s result', r_none: 'No answers this time, so nothing was saved.', r_all: 'All correct.', r_some: '{c} of {t} correct.',
       r_acc: 'Accuracy', r_avg: 'Time per correct answer', r_level: 'Level reached', r_points: 'Score', streak: 'Streak', days: '{n} d',
-      again: 'Play again', home: 'Home', share_btn: 'Challenge a friend', share_text: 'IQ KIDS, {g}: {c} correct, {p} points. Can you beat that?', listen: 'Listen', sound_on: 'Sound: on', sound_off: 'Sound: off',
+      again: 'Play again', home: 'Home', share_btn: 'Challenge a friend', share_text: 'IQ KIDS, {g}: {c} correct, {p} points. Can you beat that?', listen: 'Listen', sound_on: 'Sound: on',
+      privacy_online: 'No name or phone number is asked for. For the ranking, your points and Telegram account number are stored on the server; others see only your nickname.',
+      b_title: 'This week’s ranking', b_me: '{nick} · {p} points', b_me_rank: '{nick} · {p} points · rank {r}', b_champ: 'Champion of the day: {nick}, {p} points', b_you: 'you',
+      b_soon: 'The shared ranking opens soon. For now this shows your own points this week.', b_tg: 'The shared ranking is shown inside Telegram. These are your own points this week.', b_fail: 'Could not load the ranking. Try again later.',
+      b_rule: 'Each day your best result in every game counts. The ranking restarts every Monday.', b_empty: 'Nobody has played this week yet. Be the first.', b_count: '{n} players this week.', sound_off: 'Sound: off',
       for_parents: 'For parents', last7: 'Last 7 days', rep_empty: 'This game has not been played yet. Results appear here after the first game.',
       rep_days: 'days practised', rep_acc: 'accuracy', rep_total: 'answers', rep_chart: 'Correct answers by day',
       rep_first: 'Speed: first game', rep_last: 'Speed: latest game', rep_change: 'Change', rep_level: 'Top level (of 10)',
@@ -352,6 +383,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     LANGS.forEach(function (l) { $('lang-' + l).setAttribute('aria-pressed', l === lang ? 'true' : 'false'); });
     LANG_GAMES.forEach(function (k) { var same = k === 'til_' + lang; $('game-' + k).hidden = same; $('rep-g-' + k).hidden = same; });
     if (repGame === 'til_' + lang) repGame = null;
+    $('privacy').textContent = t(API_URL && inTelegram() ? 'privacy_online' : 'privacy');
     renderSound();
   }
 
@@ -402,6 +434,53 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   function stopSpeech() { try { window.speechSynthesis.cancel(); } catch (e) {} }
   function targetLang() { return g && g.game.indexOf('til_') === 0 ? g.game.slice(4) : null; }
 
+  // ---- weekly ranking ----
+  var boardData = null, boardState = 'local';
+  function myNick() {
+    try { var u = tg().initDataUnsafe.user; if (inTelegram() && u && u.id) return nickFor(u.id); } catch (e) {}
+    var seed = 0;
+    try { seed = Number(localStorage.getItem(SEED_KEY)); if (!seed) { seed = 1 + Math.floor(Math.random() * 15000); localStorage.setItem(SEED_KEY, String(seed)); } } catch (e) { seed = 1; }
+    return nickFor(seed);
+  }
+  function api(pathname, body) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    body.initData = tg().initData;
+    return fetch(API_URL + pathname, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function renderBoard() {
+    var list = $('b-list'), champ = $('b-champ'), note = $('b-note'), me = $('b-me');
+    list.textContent = ''; list.hidden = true; champ.hidden = true;
+    if (boardState === 'online' && boardData) {
+      var d = boardData;
+      me.textContent = d.me.rank ? t('b_me_rank', { nick: d.me.nick, p: d.me.points, r: d.me.rank }) : t('b_me', { nick: d.me.nick, p: d.me.points });
+      d.top.forEach(function (row) {
+        var li = document.createElement('li'); if (row.me) li.className = 'me';
+        var rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = row.rank;
+        var nk = document.createElement('span'); nk.className = 'nk'; nk.textContent = row.nick;
+        if (row.me) { var you = document.createElement('span'); you.className = 'you'; you.textContent = t('b_you'); nk.appendChild(you); }
+        var pt = document.createElement('span'); pt.className = 'pt'; pt.textContent = row.points;
+        li.appendChild(rk); li.appendChild(nk); li.appendChild(pt); list.appendChild(li);
+      });
+      list.hidden = d.top.length === 0;
+      if (d.champion) { champ.textContent = t('b_champ', { nick: d.champion.nick, p: d.champion.points }); champ.hidden = false; }
+      note.textContent = (d.top.length === 0 ? t('b_empty') + ' ' : t('b_count', { n: d.players }) + ' ') + t('b_rule');
+      return;
+    }
+    me.textContent = t('b_me', { nick: myNick(), p: weekPoints(history, today()) });
+    note.textContent = (boardState === 'failed' ? t('b_fail') : (API_URL ? t('b_tg') : t('b_soon'))) + ' ' + t('b_rule');
+  }
+  function useBoard(p) {
+    p.then(function (d) { boardData = d; boardState = 'online'; }, function () { boardState = boardData ? 'online' : 'failed'; })
+      .then(function () { if (view === 'home') renderBoard(); });
+  }
+  function loadBoard() { if (API_URL && inTelegram()) useBoard(api('/api/board', {})); }
+  function sendResult(s) {
+    if (!API_URL || !inTelegram() || s.total === 0) return;
+    useBoard(api('/api/score', { result: { game: s.game, correct: s.correct, total: Math.min(s.total, 100), score: s.score, level: s.topLevel } }));
+  }
+
   function renderSound() { $('btn-sound').textContent = t(soundOn ? 'sound_on' : 'sound_off'); $('btn-sound').setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
 
   var history = loadHistory();
@@ -421,6 +500,8 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     var playedToday = history.some(function (x) { return x.date === today(); });
     $('h-today').textContent = playedToday ? t('today_done') : (s.streak > 0 ? t('today_keep') : t('today_first'));
     show('home');
+    renderBoard();
+    loadBoard();
   }
 
   function startLevel(game) {
@@ -535,6 +616,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     $('p-opts').style.visibility = 'visible';
     $('btn-listen').hidden = true;
     stopSpeech();
+    sendResult(s);
     lastResult = s;
     renderResult();
   }

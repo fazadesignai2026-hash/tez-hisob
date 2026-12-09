@@ -238,6 +238,40 @@ function makeVocab(game, level, rng, lang) {
   return { text: row[from], answer: row[to], options: opts, from: from, to: to };
 }
 
+
+// ---------- Ranking: ready-made nicknames and weekly points ----------
+var NICK_A = ['Tez', 'Zukko', 'Dono', 'Chaqqon', 'Botir', 'Quvnoq', 'Ziyrak', 'Epchil', 'Tirishqoq', 'Bilimdon', 'Mohir', 'Sergak'];
+var NICK_B = ['Burgut', 'Lochin', 'Sher', 'Yo’lbars', 'Bo’ri', 'Tulki', 'Delfin', 'Qoplon', 'Laylak', 'Bulbul', 'Kiyik', 'Ayiq', 'Qaldirg’och', 'Tuya'];
+// The same number always gives the same name, so the page and the server agree without sending text.
+function nickFor(n) {
+  n = Math.abs(Math.floor(Number(n))) || 0;
+  var a = NICK_A[n % NICK_A.length];
+  var b = NICK_B[Math.floor(n / NICK_A.length) % NICK_B.length];
+  var num = 10 + (Math.floor(n / (NICK_A.length * NICK_B.length)) % 90);
+  return a + ' ' + b + ' ' + num;
+}
+function weekStart(key) {
+  var p = key.split('-');
+  var wd = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); // 0 = Sunday
+  return shiftDay(key, -((wd + 6) % 7)); // back to Monday
+}
+// A day's points: the best round of each game that day, added together.
+function dayPoints(history, day) {
+  var best = {};
+  history.forEach(function (s) {
+    if (s.date !== day) return;
+    var k = s.game || 'hisob';
+    if (!(best[k] >= s.score)) best[k] = s.score;
+  });
+  var sum = 0; Object.keys(best).forEach(function (k) { sum += best[k]; });
+  return sum;
+}
+function weekPoints(history, today) {
+  var sum = 0, d = weekStart(today), guard = 0;
+  while (d <= today && guard < 8) { sum += dayPoints(history, d); d = shiftDay(d, 1); guard++; }
+  return sum;
+}
+
 var GAMES = ['hisob', 'mantiq', 'xotira', 'soz', 'til_uz', 'til_ru', 'til_en'];
 // One entry point for every game. Options and answer are returned as strings.
 function genFor(game, level, rng, lang) {
@@ -262,4 +296,4 @@ function genFor(game, level, rng, lang) {
 }
 function forGame(history, game) { return history.filter(function (s) { return (s.game || 'hisob') === game; }); }
 
-if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, VOCAB: VOCAB, LANG_GAMES: LANG_GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
+if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, nickFor: nickFor, weekStart: weekStart, dayPoints: dayPoints, weekPoints: weekPoints, VOCAB: VOCAB, LANG_GAMES: LANG_GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
