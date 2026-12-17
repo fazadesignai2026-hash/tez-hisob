@@ -27,7 +27,11 @@ function solve(t) {
   await page.clock.install();
   // Serve over http: localStorage on file:// pages is not reliably kept across reloads.
   const html = require('fs').readFileSync(path.join(__dirname, '../index.html'));
-  const server = require('http').createServer((req, res) => { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(html); });
+  const server = require('http').createServer((req, res) => {
+    const m = /^\/flags\/([a-z]{2})\.svg$/.exec(req.url);
+    if (m) { res.setHeader('content-type', 'image/svg+xml'); res.end(require('fs').readFileSync(path.join(__dirname, '../flags', m[1] + '.svg'))); return; }
+    res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(html);
+  });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   await page.route(u => !u.href.startsWith('http://127.0.0.1'), route => route.abort());
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
@@ -381,6 +385,77 @@ function solve(t) {
     await page.click('#btn-listen');
     assert.strictEqual(await page.evaluate(() => window.__spoken.length), n2 + 1, 'sound off: the button still works');
     await page.click('#btn-stop'); await page.click('#btn-home'); await page.click('#btn-sound');
+  }
+
+  // ---- flags: see the flag and pick the country, then read the country and pick the flag ----
+  {
+    const flags = L.FLAGS.flat();
+    assert.strictEqual(await page.textContent('#game-bayroq b'), 'Bayroqlar');
+    assert.ok(await page.$eval('#game-bayroq img', im => im.complete && im.naturalWidth > 0), 'home card flag is drawn');
+    await page.click('#game-bayroq');
+    const ready = () => page.waitForFunction(() => document.getElementById('p-opts').style.visibility === 'visible' &&
+      Array.from(document.querySelectorAll('#v-play img')).every(im => im.complete && im.naturalWidth > 0));
+    const codeOf = src => /([a-z]{2})\.svg$/.exec(src)[1];
+    const shown = () => page.$eval('#p-problem img', im => im.getAttribute('src')).then(codeOf);
+    const optCodes = () => page.$$eval('#p-opts img', ims => ims.map(im => im.getAttribute('src'))).then(a => a.map(codeOf));
+    // one wrong answer first: the feedback names the country
+    await ready();
+    assert.strictEqual(await page.textContent('#p-hint'), 'Bu qaysi davlatning bayrog’i?');
+    {
+      const code = await shown();
+      const row = flags.find(r => r.code === code);
+      const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+      assert.ok(opts.includes(row.uz), 'country missing: ' + row.uz + ' / ' + opts);
+      await page.click('#opt-' + opts.findIndex(o => o !== row.uz));
+      assert.strictEqual(await page.textContent('#p-feedback'), 'Xato. To’g’ri javob: ' + row.uz);
+      await page.clock.runFor(950);
+    }
+    let sawReverse = false;
+    for (let i = 0; i < 20; i++) {
+      await ready();
+      const lvl = +(await page.textContent('#p-level'));
+      const tier = L.FLAGS[(lvl - 1) % 5];
+      if (lvl <= 5) {
+        const code = await shown();
+        const r2 = tier.find(r => r.code === code);
+        assert.ok(r2, 'level ' + lvl + ' flag not in its tier: ' + code);
+        const opts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+        const fit = await page.$$eval('#p-opts button', bs => bs.every(b => b.scrollWidth <= b.clientWidth + 1));
+        assert.ok(fit, 'country name overflows: ' + opts);
+        if (i === 1) await page.screenshot({ path: '/tmp/shot-bayroq1.png' });
+        await page.click('#opt-' + opts.indexOf(r2.uz));
+      } else {
+        sawReverse = true;
+        assert.strictEqual(await page.textContent('#p-hint'), 'Shu davlatning bayrog’ini toping');
+        const name = await page.textContent('#p-problem');
+        const r2 = tier.find(r => r.uz === name);
+        assert.ok(r2, 'level ' + lvl + ' country not in its tier: ' + name);
+        const codes = await optCodes();
+        assert.strictEqual(codes.length, 4);
+        assert.strictEqual((await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent.trim()).join(''))), '', 'flag buttons carry no text that gives the answer away');
+        if (!global.__shotRev) { global.__shotRev = true; await page.screenshot({ path: '/tmp/shot-bayroq2.png' }); }
+        await page.click('#opt-' + codes.indexOf(r2.code));
+      }
+      assert.strictEqual(await page.textContent('#p-feedback'), 'To’g’ri');
+      await page.clock.runFor(350);
+    }
+    assert.ok(sawReverse, 'the reverse direction was reached');
+    await page.click('#btn-stop');
+    assert.strictEqual(await page.textContent('#r-game'), 'Bayroqlar · bugungi natija');
+    assert.strictEqual(await page.textContent('#r-score'), '20/21');
+    await page.click('#btn-report2');
+    assert.strictEqual(await page.getAttribute('#rep-g-bayroq', 'aria-pressed'), 'true');
+    await page.click('#btn-home2');
+    assert.ok((await page.textContent('#lv-bayroq')).includes('daraja'));
+    // Russian and English interfaces name the countries in their own language
+    await page.click('#lang-ru');
+    assert.strictEqual(await page.textContent('#game-bayroq b'), 'Флаги');
+    await page.evaluate(() => { const h = JSON.parse(localStorage.getItem('tezhisob.v1')).filter(s => s.game !== 'bayroq'); localStorage.setItem('tezhisob.v1', JSON.stringify(h)); });
+    await page.reload(); await page.waitForFunction(() => document.getElementById('h-today').textContent.length > 0);
+    await page.click('#game-bayroq'); await ready();
+    const ruOpts = await page.$$eval('#p-opts button', bs => bs.map(b => b.textContent));
+    assert.ok(ruOpts.every(o => L.FLAGS[0].some(r => r.ru === o)), 'Russian country names: ' + ruOpts);
+    await page.click('#btn-stop'); await page.click('#btn-home'); await page.click('#lang-uz');
   }
 
   assert.deepStrictEqual(errors, []);

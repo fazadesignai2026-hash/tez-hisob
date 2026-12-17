@@ -87,6 +87,11 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
 .opts button { overflow-wrap: anywhere; }
 .opts button.tiny { font-size: 15px; padding: 28px 2px; }
 .problem.ask { font-size: 28px; padding: 44px 12px; }
+.problem.flag { padding: 24px 12px; line-height: 0; }
+.problem.flag img { height: 132px; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+.opts button.flagopt { padding: 14px 8px; line-height: 0; }
+.opts button.flagopt img { height: 66px; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+.games .eg img { height: 24px; border: 1px solid var(--line); border-radius: 4px; display: block; }
 .topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .langs { display: flex; gap: 4px; flex: none; }
 .langs button { padding: 6px 9px; font-size: 13px; border-radius: 10px; }
@@ -147,6 +152,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
       <button type="button" id="game-mantiq"><b data-i18n="g_mantiq"></b><span class="eg">2, 4, 8, ?</span><span class="ds" data-i18n="d_mantiq"></span><span class="lv" id="lv-mantiq"></span></button>
       <button type="button" id="game-xotira"><b data-i18n="g_xotira"></b><span class="eg">4 9 1 7</span><span class="ds" data-i18n="d_xotira"></span><span class="lv" id="lv-xotira"></span></button>
       <button type="button" id="game-soz"><b data-i18n="g_soz"></b><span class="eg" data-i18n="eg_soz"></span><span class="ds" data-i18n="d_soz"></span><span class="lv" id="lv-soz"></span></button>
+      <button type="button" id="game-bayroq"><b data-i18n="g_bayroq"></b><span class="eg"><img src="flags/uz.svg" alt="" width="32" height="24"></span><span class="ds" data-i18n="d_bayroq"></span><span class="lv" id="lv-bayroq"></span></button>
       <button type="button" id="game-til_uz"><b data-i18n="g_til_uz"></b><span class="eg">kitob</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_uz"></span></button>
       <button type="button" id="game-til_ru"><b data-i18n="g_til_ru"></b><span class="eg">книга</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_ru"></span></button>
       <button type="button" id="game-til_en"><b data-i18n="g_til_en"></b><span class="eg">book</span><span class="ds" data-i18n="d_til"></span><span class="lv" id="lv-til_en"></span></button>
@@ -213,6 +219,7 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
     <button type="button" id="rep-g-mantiq" aria-pressed="false" data-i18n="g_mantiq"></button>
     <button type="button" id="rep-g-xotira" aria-pressed="false" data-i18n="g_xotira"></button>
     <button type="button" id="rep-g-soz" aria-pressed="false" data-i18n="g_soz"></button>
+    <button type="button" id="rep-g-bayroq" aria-pressed="false" data-i18n="g_bayroq"></button>
     <button type="button" id="rep-g-til_uz" aria-pressed="false" data-i18n="g_til_uz"></button>
     <button type="button" id="rep-g-til_ru" aria-pressed="false" data-i18n="g_til_ru"></button>
     <button type="button" id="rep-g-til_en" aria-pressed="false" data-i18n="g_til_en"></button>
@@ -485,6 +492,40 @@ function makeVocab(game, level, rng, lang) {
 }
 
 
+// ---------- Bayroqlar: flags of the 193 UN member states and the two observer states ----------
+// Five tiers, from the flags a pupil in Uzbekistan meets most often to the rarest ones.
+// Each entry: code|uz|ru|en. The code is also the picture's file name: flags/<code>.svg
+var FLAGS_RAW = [
+  'uz|O’zbekiston|Узбекистан|Uzbekistan;kz|Qozog’iston|Казахстан|Kazakhstan;kg|Qirg’iziston|Кыргызстан|Kyrgyzstan;tj|Tojikiston|Таджикистан|Tajikistan;tm|Turkmaniston|Туркменистан|Turkmenistan;ru|Rossiya|Россия|Russia;us|AQSH|США|USA;gb|Buyuk Britaniya|Великобритания|United Kingdom;de|Germaniya|Германия|Germany;fr|Fransiya|Франция|France;it|Italiya|Италия|Italy;es|Ispaniya|Испания|Spain;tr|Turkiya|Турция|Turkey;cn|Xitoy|Китай|China;jp|Yaponiya|Япония|Japan;kr|Janubiy Koreya|Южная Корея|South Korea;in|Hindiston|Индия|India;br|Braziliya|Бразилия|Brazil;ar|Argentina|Аргентина|Argentina;ca|Kanada|Канада|Canada;au|Avstraliya|Австралия|Australia;sa|Saudiya Arabistoni|Саудовская Аравия|Saudi Arabia;ae|BAA|ОАЭ|United Arab Emirates;eg|Misr|Египет|Egypt;ua|Ukraina|Украина|Ukraine;by|Belarus|Беларусь|Belarus;az|Ozarbayjon|Азербайджан|Azerbaijan;ge|Gruziya|Грузия|Georgia;am|Armaniston|Армения|Armenia;af|Afg’oniston|Афганистан|Afghanistan;pk|Pokiston|Пакистан|Pakistan;ir|Eron|Иран|Iran;pt|Portugaliya|Португалия|Portugal;nl|Niderlandiya|Нидерланды|Netherlands;ch|Shveytsariya|Швейцария|Switzerland;se|Shvetsiya|Швеция|Sweden;gr|Gretsiya|Греция|Greece;mx|Meksika|Мексика|Mexico;il|Isroil|Израиль|Israel',
+  'pl|Polsha|Польша|Poland;be|Belgiya|Бельгия|Belgium;at|Avstriya|Австрия|Austria;no|Norvegiya|Норвегия|Norway;fi|Finlandiya|Финляндия|Finland;dk|Daniya|Дания|Denmark;ie|Irlandiya|Ирландия|Ireland;cz|Chexiya|Чехия|Czechia;hu|Vengriya|Венгрия|Hungary;ro|Ruminiya|Румыния|Romania;bg|Bolgariya|Болгария|Bulgaria;rs|Serbiya|Сербия|Serbia;hr|Xorvatiya|Хорватия|Croatia;qa|Qatar|Катар|Qatar;kw|Quvayt|Кувейт|Kuwait;iq|Iroq|Ирак|Iraq;sy|Suriya|Сирия|Syria;my|Malayziya|Малайзия|Malaysia;id|Indoneziya|Индонезия|Indonesia;th|Tailand|Таиланд|Thailand;vn|Vyetnam|Вьетнам|Vietnam;mn|Mongoliya|Монголия|Mongolia;kp|Shimoliy Koreya|Северная Корея|North Korea;sg|Singapur|Сингапур|Singapore;nz|Yangi Zelandiya|Новая Зеландия|New Zealand;za|Janubiy Afrika|ЮАР|South Africa;ng|Nigeriya|Нигерия|Nigeria;ma|Marokash|Марокко|Morocco;dz|Jazoir|Алжир|Algeria;cu|Kuba|Куба|Cuba;co|Kolumbiya|Колумбия|Colombia;cl|Chili|Чили|Chile;pe|Peru|Перу|Peru;lv|Latviya|Латвия|Latvia;lt|Litva|Литва|Lithuania;ee|Estoniya|Эстония|Estonia;md|Moldova|Молдова|Moldova;is|Islandiya|Исландия|Iceland;bd|Bangladesh|Бангладеш|Bangladesh',
+  'sk|Slovakiya|Словакия|Slovakia;si|Sloveniya|Словения|Slovenia;ba|Bosniya va Gertsegovina|Босния и Герцеговина|Bosnia and Herzegovina;me|Chernogoriya|Черногория|Montenegro;mk|Shimoliy Makedoniya|Северная Македония|North Macedonia;al|Albaniya|Албания|Albania;cy|Kipr|Кипр|Cyprus;lu|Lyuksemburg|Люксембург|Luxembourg;mc|Monako|Монако|Monaco;mt|Malta|Мальта|Malta;jo|Iordaniya|Иордания|Jordan;lb|Livan|Ливан|Lebanon;om|Ummon|Оман|Oman;bh|Bahrayn|Бахрейн|Bahrain;ye|Yaman|Йемен|Yemen;np|Nepal|Непал|Nepal;lk|Shri-Lanka|Шри-Ланка|Sri Lanka;ph|Filippin|Филиппины|Philippines;kh|Kambodja|Камбоджа|Cambodia;mm|Myanma|Мьянма|Myanmar;la|Laos|Лаос|Laos;tn|Tunis|Тунис|Tunisia;ly|Liviya|Ливия|Libya;et|Efiopiya|Эфиопия|Ethiopia;ke|Keniya|Кения|Kenya;gh|Gana|Гана|Ghana;sn|Senegal|Сенегал|Senegal;cm|Kamerun|Камерун|Cameroon;ve|Venesuela|Венесуэла|Venezuela;uy|Urugvay|Уругвай|Uruguay;py|Paragvay|Парагвай|Paraguay;bo|Boliviya|Боливия|Bolivia;ec|Ekvador|Эквадор|Ecuador;jm|Yamayka|Ямайка|Jamaica;pa|Panama|Панама|Panama;cr|Kosta-Rika|Коста-Рика|Costa Rica;va|Vatikan|Ватикан|Vatican City;ps|Falastin|Палестина|Palestine;mv|Maldiv orollari|Мальдивы|Maldives',
+  'ad|Andorra|Андорра|Andorra;li|Lixtenshteyn|Лихтенштейн|Liechtenstein;sm|San-Marino|Сан-Марино|San Marino;bt|Butan|Бутан|Bhutan;bn|Bruney|Бруней|Brunei;tl|Sharqiy Timor|Восточный Тимор|Timor-Leste;sd|Sudan|Судан|Sudan;ss|Janubiy Sudan|Южный Судан|South Sudan;so|Somali|Сомали|Somalia;tz|Tanzaniya|Танзания|Tanzania;ug|Uganda|Уганда|Uganda;rw|Ruanda|Руанда|Rwanda;ci|Kot-d’Ivuar|Кот-д’Ивуар|Côte d’Ivoire;ml|Mali|Мали|Mali;ne|Niger|Нигер|Niger;td|Chad|Чад|Chad;ao|Angola|Ангола|Angola;mz|Mozambik|Мозамбик|Mozambique;zm|Zambiya|Замбия|Zambia;zw|Zimbabve|Зимбабве|Zimbabwe;mg|Madagaskar|Мадагаскар|Madagascar;na|Namibiya|Намибия|Namibia;bw|Botsvana|Ботсвана|Botswana;cd|Kongo DR|ДР Конго|DR Congo;cg|Kongo Respublikasi|Республика Конго|Republic of the Congo;gt|Gvatemala|Гватемала|Guatemala;hn|Gonduras|Гондурас|Honduras;sv|Salvador|Сальвадор|El Salvador;ni|Nikaragua|Никарагуа|Nicaragua;do|Dominikan Respublikasi|Доминиканская Республика|Dominican Republic;ht|Gaiti|Гаити|Haiti;bs|Bagama orollari|Багамы|Bahamas;tt|Trinidad va Tobago|Тринидад и Тобаго|Trinidad and Tobago;fj|Fiji|Фиджи|Fiji;pg|Papua-Yangi Gvineya|Папуа — Новая Гвинея|Papua New Guinea;mr|Mavritaniya|Мавритания|Mauritania;bf|Burkina-Faso|Буркина-Фасо|Burkina Faso;gn|Gvineya|Гвинея|Guinea;lr|Liberiya|Либерия|Liberia',
+  'ag|Antigua va Barbuda|Антигуа и Барбуда|Antigua and Barbuda;bb|Barbados|Барбадос|Barbados;bz|Beliz|Белиз|Belize;bj|Benin|Бенин|Benin;bi|Burundi|Бурунди|Burundi;cv|Kabo-Verde|Кабо-Верде|Cape Verde;cf|Markaziy Afrika Respublikasi|ЦАР|Central African Republic;km|Komor orollari|Коморы|Comoros;dj|Jibuti|Джибути|Djibouti;dm|Dominika|Доминика|Dominica;gq|Ekvatorial Gvineya|Экваториальная Гвинея|Equatorial Guinea;er|Eritreya|Эритрея|Eritrea;sz|Esvatini|Эсватини|Eswatini;ga|Gabon|Габон|Gabon;gm|Gambiya|Гамбия|Gambia;gd|Grenada|Гренада|Grenada;gw|Gvineya-Bisau|Гвинея-Бисау|Guinea-Bissau;gy|Gayana|Гайана|Guyana;ki|Kiribati|Кирибати|Kiribati;ls|Lesoto|Лесото|Lesotho;mw|Malavi|Малави|Malawi;mh|Marshall orollari|Маршалловы Острова|Marshall Islands;mu|Mavrikiy|Маврикий|Mauritius;fm|Mikroneziya|Микронезия|Micronesia;nr|Nauru|Науру|Nauru;pw|Palau|Палау|Palau;kn|Sent-Kits va Nevis|Сент-Китс и Невис|Saint Kitts and Nevis;lc|Sent-Lyusiya|Сент-Люсия|Saint Lucia;vc|Sent-Vinsent va Grenadinlar|Сент-Винсент и Гренадины|Saint Vincent and the Grenadines;ws|Samoa|Самоа|Samoa;st|San-Tome va Prinsipi|Сан-Томе и Принсипи|São Tomé and Príncipe;sc|Seyshel orollari|Сейшельские Острова|Seychelles;sl|Syerra-Leone|Сьерра-Леоне|Sierra Leone;sb|Solomon orollari|Соломоновы Острова|Solomon Islands;sr|Surinam|Суринам|Suriname;tg|Togo|Того|Togo;to|Tonga|Тонга|Tonga;tv|Tuvalu|Тувалу|Tuvalu;vu|Vanuatu|Вануату|Vanuatu'
+];
+var FLAGS = FLAGS_RAW.map(function (tier) {
+  return tier.split(';').map(function (row) { var p = row.split('|'); return { code: p[0], uz: p[1], ru: p[2], en: p[3] }; });
+});
+// Flags that cannot be told apart at this size must never be offered side by side.
+var FLAG_TWINS = [['ro', 'td'], ['id', 'mc'], ['nl', 'lu']];
+function flagTwins(a, b) {
+  return FLAG_TWINS.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); });
+}
+// Levels 1-5: see the flag, pick the country. Levels 6-10: read the country, pick the flag.
+function makeFlag(level, rng, lang) {
+  if (!FLAGS[0][0][lang]) lang = 'uz';
+  var tier = FLAGS[(level - 1) % 5];
+  var row = tier[rndInt(rng, 0, tier.length - 1)];
+  var rows = [row], guard = 0;
+  while (rows.length < 4 && guard < 300) {
+    guard++;
+    var other = tier[rndInt(rng, 0, tier.length - 1)];
+    if (rows.indexOf(other) === -1 && !rows.some(function (r) { return flagTwins(r.code, other.code); })) rows.push(other);
+  }
+  if (level > 5) return { text: row[lang], answer: row.code, answerText: row[lang], options: rows.map(function (r) { return r.code; }), flagOptions: true };
+  return { text: '', flag: row.code, answer: row[lang], options: rows.map(function (r) { return r[lang]; }) };
+}
+
+
 // ---------- Ranking: ready-made nicknames and weekly points ----------
 var NICK_A = ['Tez', 'Zukko', 'Dono', 'Chaqqon', 'Botir', 'Quvnoq', 'Ziyrak', 'Epchil', 'Tirishqoq', 'Bilimdon', 'Mohir', 'Sergak'];
 var NICK_B = ['Burgut', 'Lochin', 'Sher', 'Yo’lbars', 'Bo’ri', 'Tulki', 'Delfin', 'Qoplon', 'Laylak', 'Bulbul', 'Kiyik', 'Ayiq', 'Qaldirg’och', 'Tuya'];
@@ -518,7 +559,7 @@ function weekPoints(history, today) {
   return sum;
 }
 
-var GAMES = ['hisob', 'mantiq', 'xotira', 'soz', 'til_uz', 'til_ru', 'til_en'];
+var GAMES = ['hisob', 'mantiq', 'xotira', 'soz', 'bayroq', 'til_uz', 'til_ru', 'til_en'];
 // One entry point for every game. Options and answer are returned as strings.
 function genFor(game, level, rng, lang) {
   rng = rng || Math.random;
@@ -534,6 +575,7 @@ function genFor(game, level, rng, lang) {
     var n = 1; while (set.length < 4) { if (set.indexOf(p.answer + n) === -1) set.push(p.answer + n); n++; }
     q = { text: p.text, answer: String(p.answer), options: set.map(String) };
   } else if (game === 'xotira') { q = makeMemory(lv, rng); }
+  else if (game === 'bayroq') { q = makeFlag(lv, rng, lang); }
   else if (game.indexOf('til_') === 0) { q = makeVocab(game, lv, rng, lang); }
   else { q = makeWord(lv, rng, lang); }
   for (i = q.options.length - 1; i > 0; i--) { j = rndInt(rng, 0, i); t = q.options[i]; q.options[i] = q.options[j]; q.options[j] = t; }
@@ -542,7 +584,7 @@ function genFor(game, level, rng, lang) {
 }
 function forGame(history, game) { return history.filter(function (s) { return (s.game || 'hisob') === game; }); }
 
-if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, nickFor: nickFor, weekStart: weekStart, dayPoints: dayPoints, weekPoints: weekPoints, VOCAB: VOCAB, LANG_GAMES: LANG_GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
+if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, nickFor: nickFor, weekStart: weekStart, dayPoints: dayPoints, weekPoints: weekPoints, FLAGS: FLAGS, FLAG_TWINS: FLAG_TWINS, VOCAB: VOCAB, LANG_GAMES: LANG_GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
 
 </script>
 <script>
@@ -554,10 +596,11 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
   var T = {
     uz: {
       tagline: 'Bepul sinov versiyasi · 11–17 yosh',
-      intro: 'Kuniga 5 daqiqa aql mashqi. Hisob, mantiq, xotira va so’z o’yinlari, yana rus va ingliz tili so’zlari. Har o’yin 60 soniya davom etadi, qiyinlik javoblaringizga qarab o’zi moslashadi.',
+      intro: 'Kuniga 5 daqiqa aql mashqi. Hisob, mantiq, xotira va so’z o’yinlari, davlatlar bayroqlari, yana rus va ingliz tili so’zlari. Har o’yin 60 soniya davom etadi, qiyinlik javoblaringizga qarab o’zi moslashadi.',
       st_streak: 'kun ketma-ket', st_level: 'eng yuqori daraja', st_best: 'eng yaxshi ball',
       today_done: 'Bugungi mashq bajarildi. Yana o’ynasangiz ham bo’ladi.', today_keep: 'Seriyani saqlash uchun bugun bir marta o’ynang.', today_first: 'Bugungi birinchi o’yiningizni boshlang.',
       g_hisob: 'Tez hisob', g_mantiq: 'Mantiq zanjiri', g_xotira: 'Xotira', g_soz: 'So’z o’yini',
+      g_bayroq: 'Bayroqlar', d_bayroq: 'Davlatni bayrog’idan toping', h_bayroq: 'Bu qaysi davlatning bayrog’i?', h_bayroq2: 'Shu davlatning bayrog’ini toping',
       g_til_uz: 'O’zbek tili', g_til_ru: 'Rus tili', g_til_en: 'Ingliz tili', d_til: 'So’zning tarjimasini toping', h_til: 'So’zning tarjimasini toping',
       d_hisob: 'Misollarni tez yeching', d_mantiq: 'Keyingi sonni toping', d_xotira: 'Sonlarni eslab qoling', d_soz: 'Harflardan so’z toping', eg_soz: 'T B I K O',
       lv_top: 'eng yuqori: {n}-daraja', lv_none: 'hali o’ynalmagan',
@@ -583,10 +626,11 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     },
     ru: {
       tagline: 'Бесплатная пробная версия · 11–17 лет',
-      intro: '5 минут тренировки ума в день. Счёт, логика, память и слова, а ещё узбекские и английские слова. Каждая игра длится 60 секунд, сложность подстраивается под ваши ответы.',
+      intro: '5 минут тренировки ума в день. Счёт, логика, память и слова, флаги стран, а ещё узбекские и английские слова. Каждая игра длится 60 секунд, сложность подстраивается под ваши ответы.',
       st_streak: 'дней подряд', st_level: 'высший уровень', st_best: 'лучший счёт',
       today_done: 'Сегодняшняя тренировка выполнена. Можно сыграть ещё.', today_keep: 'Сыграйте сегодня один раз, чтобы сохранить серию.', today_first: 'Начните первую игру на сегодня.',
       g_hisob: 'Быстрый счёт', g_mantiq: 'Логическая цепочка', g_xotira: 'Память', g_soz: 'Слова',
+      g_bayroq: 'Флаги', d_bayroq: 'Узнайте страну по флагу', h_bayroq: 'Флаг какой это страны?', h_bayroq2: 'Найдите флаг этой страны',
       g_til_uz: 'Узбекский язык', g_til_ru: 'Русский язык', g_til_en: 'Английский язык', d_til: 'Найдите перевод слова', h_til: 'Найдите перевод слова',
       d_hisob: 'Решайте примеры на скорость', d_mantiq: 'Найдите следующее число', d_xotira: 'Запомните числа', d_soz: 'Соберите слово из букв', eg_soz: 'Г А К Н И',
       lv_top: 'рекорд: уровень {n}', lv_none: 'ещё не играли',
@@ -612,10 +656,11 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     },
     en: {
       tagline: 'Free trial version · ages 11–17',
-      intro: 'Five minutes of brain practice a day. Math, logic, memory and word games, plus Uzbek and Russian vocabulary. Each game lasts 60 seconds, and the difficulty adjusts to your answers.',
+      intro: 'Five minutes of brain practice a day. Math, logic, memory and word games, world flags, plus Uzbek and Russian vocabulary. Each game lasts 60 seconds, and the difficulty adjusts to your answers.',
       st_streak: 'days in a row', st_level: 'top level', st_best: 'best score',
       today_done: 'Today’s practice is done. You can play again.', today_keep: 'Play once today to keep your streak.', today_first: 'Start your first game of the day.',
       g_hisob: 'Quick math', g_mantiq: 'Number chain', g_xotira: 'Memory', g_soz: 'Words',
+      g_bayroq: 'Flags', d_bayroq: 'Name the country by its flag', h_bayroq: 'Which country’s flag is this?', h_bayroq2: 'Find this country’s flag',
       g_til_uz: 'Uzbek', g_til_ru: 'Russian', g_til_en: 'English', d_til: 'Find the translation', h_til: 'Find the translation',
       d_hisob: 'Solve sums against the clock', d_mantiq: 'Find the next number', d_xotira: 'Remember the digits', d_soz: 'Unscramble the letters', eg_soz: 'K O B O',
       lv_top: 'best: level {n}', lv_none: 'not played yet',
@@ -827,6 +872,30 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
   function sizeClass(text) { return text.length > 13 ? 'problem xlong' : (text.length > 7 ? 'problem long' : 'problem'); }
   function optClass(text) { return text.length > 8 ? 'tiny' : (text.length > 6 ? 'small' : ''); }
 
+  // ---- flag pictures: plain files next to the page, no outside service ----
+  function flagImg(code) {
+    var im = document.createElement('img');
+    im.alt = ''; im.draggable = false; im.src = 'flags/' + code + '.svg';
+    return im;
+  }
+  var flagCache = {};
+  function preloadFlags(level) {
+    FLAGS[(Math.max(1, Math.min(10, level)) - 1) % 5].forEach(function (r) {
+      if (!flagCache[r.code]) { flagCache[r.code] = new Image(); flagCache[r.code].src = 'flags/' + r.code + '.svg'; }
+    });
+  }
+  // The clock for an answer starts when the pictures are on screen; a slow network must not cost the player.
+  function whenLoaded(imgs, done) {
+    var left = imgs.length, fired = false;
+    function fire() { if (!fired) { fired = true; done(); } }
+    function one() { left--; if (left <= 0) fire(); }
+    imgs.forEach(function (im) {
+      if (im.complete) one(); else { im.addEventListener('load', one); im.addEventListener('error', one); }
+    });
+    if (left <= 0) fire();
+    setTimeout(fire, 2500);
+  }
+
   function showOptions() {
     g.qStart = performance.now();
     g.locked = false;
@@ -837,15 +906,19 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
     var q = genFor(g.game, g.level, undefined, lang);
     g.q = q;
     g.locked = true;
+    var pics = [];
     $('p-problem').textContent = q.text;
     $('p-problem').className = sizeClass(q.text);
-    $('p-hint').textContent = t(g.game.indexOf('til_') === 0 ? 'h_til' : 'h_' + g.game);
+    if (q.flag) { pics.push(flagImg(q.flag)); $('p-problem').appendChild(pics[0]); $('p-problem').className = 'problem flag'; }
+    $('p-hint').textContent = t(g.game.indexOf('til_') === 0 ? 'h_til' : (q.flagOptions ? 'h_bayroq2' : 'h_' + g.game));
+    if (g.game === 'bayroq') preloadFlags(g.level);
     $('p-level').textContent = g.level;
     $('p-correct').textContent = g.correct;
     for (var i = 0; i < 4; i++) {
       var b = $('opt-' + i);
-      b.textContent = q.options[i];
-      b.className = optClass(q.options[i]);
+      b.textContent = q.flagOptions ? '' : q.options[i];
+      b.className = q.flagOptions ? 'flagopt' : optClass(q.options[i]);
+      if (q.flagOptions) { var im = flagImg(q.options[i]); pics.push(im); b.appendChild(im); }
       b.disabled = false;
     }
     var target = targetLang();
@@ -862,6 +935,9 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
         $('p-hint').textContent = t('h_pick');
         showOptions();
       }, q.showMs);
+    } else if (pics.length) {
+      $('p-opts').style.visibility = 'hidden';
+      whenLoaded(pics, function () { if (g && g.q === q) showOptions(); });
     } else {
       showOptions();
     }
@@ -884,7 +960,7 @@ if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, 
       g.wrongRun++; g.correctRun = 0;
       $('opt-' + i).classList.add('no');
       $('opt-' + g.q.options.indexOf(g.q.answer)).classList.add('ok');
-      fb.textContent = t('fb_no', { a: g.q.answer }); fb.className = 'feedback no';
+      fb.textContent = t('fb_no', { a: g.q.answerText || g.q.answer }); fb.className = 'feedback no';
       signal(false);
     }
     if (targetLang() && g.q.to === targetLang()) speak(g.q.answer, targetLang());
