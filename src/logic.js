@@ -239,6 +239,40 @@ function makeVocab(game, level, rng, lang) {
 }
 
 
+// ---------- Bayroqlar: flags of the 193 UN member states and the two observer states ----------
+// Five tiers, from the flags a pupil in Uzbekistan meets most often to the rarest ones.
+// Each entry: code|uz|ru|en. The code is also the picture's file name: flags/<code>.svg
+var FLAGS_RAW = [
+  'uz|O’zbekiston|Узбекистан|Uzbekistan;kz|Qozog’iston|Казахстан|Kazakhstan;kg|Qirg’iziston|Кыргызстан|Kyrgyzstan;tj|Tojikiston|Таджикистан|Tajikistan;tm|Turkmaniston|Туркменистан|Turkmenistan;ru|Rossiya|Россия|Russia;us|AQSH|США|USA;gb|Buyuk Britaniya|Великобритания|United Kingdom;de|Germaniya|Германия|Germany;fr|Fransiya|Франция|France;it|Italiya|Италия|Italy;es|Ispaniya|Испания|Spain;tr|Turkiya|Турция|Turkey;cn|Xitoy|Китай|China;jp|Yaponiya|Япония|Japan;kr|Janubiy Koreya|Южная Корея|South Korea;in|Hindiston|Индия|India;br|Braziliya|Бразилия|Brazil;ar|Argentina|Аргентина|Argentina;ca|Kanada|Канада|Canada;au|Avstraliya|Австралия|Australia;sa|Saudiya Arabistoni|Саудовская Аравия|Saudi Arabia;ae|BAA|ОАЭ|United Arab Emirates;eg|Misr|Египет|Egypt;ua|Ukraina|Украина|Ukraine;by|Belarus|Беларусь|Belarus;az|Ozarbayjon|Азербайджан|Azerbaijan;ge|Gruziya|Грузия|Georgia;am|Armaniston|Армения|Armenia;af|Afg’oniston|Афганистан|Afghanistan;pk|Pokiston|Пакистан|Pakistan;ir|Eron|Иран|Iran;pt|Portugaliya|Португалия|Portugal;nl|Niderlandiya|Нидерланды|Netherlands;ch|Shveytsariya|Швейцария|Switzerland;se|Shvetsiya|Швеция|Sweden;gr|Gretsiya|Греция|Greece;mx|Meksika|Мексика|Mexico;il|Isroil|Израиль|Israel',
+  'pl|Polsha|Польша|Poland;be|Belgiya|Бельгия|Belgium;at|Avstriya|Австрия|Austria;no|Norvegiya|Норвегия|Norway;fi|Finlandiya|Финляндия|Finland;dk|Daniya|Дания|Denmark;ie|Irlandiya|Ирландия|Ireland;cz|Chexiya|Чехия|Czechia;hu|Vengriya|Венгрия|Hungary;ro|Ruminiya|Румыния|Romania;bg|Bolgariya|Болгария|Bulgaria;rs|Serbiya|Сербия|Serbia;hr|Xorvatiya|Хорватия|Croatia;qa|Qatar|Катар|Qatar;kw|Quvayt|Кувейт|Kuwait;iq|Iroq|Ирак|Iraq;sy|Suriya|Сирия|Syria;my|Malayziya|Малайзия|Malaysia;id|Indoneziya|Индонезия|Indonesia;th|Tailand|Таиланд|Thailand;vn|Vyetnam|Вьетнам|Vietnam;mn|Mongoliya|Монголия|Mongolia;kp|Shimoliy Koreya|Северная Корея|North Korea;sg|Singapur|Сингапур|Singapore;nz|Yangi Zelandiya|Новая Зеландия|New Zealand;za|Janubiy Afrika|ЮАР|South Africa;ng|Nigeriya|Нигерия|Nigeria;ma|Marokash|Марокко|Morocco;dz|Jazoir|Алжир|Algeria;cu|Kuba|Куба|Cuba;co|Kolumbiya|Колумбия|Colombia;cl|Chili|Чили|Chile;pe|Peru|Перу|Peru;lv|Latviya|Латвия|Latvia;lt|Litva|Литва|Lithuania;ee|Estoniya|Эстония|Estonia;md|Moldova|Молдова|Moldova;is|Islandiya|Исландия|Iceland;bd|Bangladesh|Бангладеш|Bangladesh',
+  'sk|Slovakiya|Словакия|Slovakia;si|Sloveniya|Словения|Slovenia;ba|Bosniya va Gertsegovina|Босния и Герцеговина|Bosnia and Herzegovina;me|Chernogoriya|Черногория|Montenegro;mk|Shimoliy Makedoniya|Северная Македония|North Macedonia;al|Albaniya|Албания|Albania;cy|Kipr|Кипр|Cyprus;lu|Lyuksemburg|Люксембург|Luxembourg;mc|Monako|Монако|Monaco;mt|Malta|Мальта|Malta;jo|Iordaniya|Иордания|Jordan;lb|Livan|Ливан|Lebanon;om|Ummon|Оман|Oman;bh|Bahrayn|Бахрейн|Bahrain;ye|Yaman|Йемен|Yemen;np|Nepal|Непал|Nepal;lk|Shri-Lanka|Шри-Ланка|Sri Lanka;ph|Filippin|Филиппины|Philippines;kh|Kambodja|Камбоджа|Cambodia;mm|Myanma|Мьянма|Myanmar;la|Laos|Лаос|Laos;tn|Tunis|Тунис|Tunisia;ly|Liviya|Ливия|Libya;et|Efiopiya|Эфиопия|Ethiopia;ke|Keniya|Кения|Kenya;gh|Gana|Гана|Ghana;sn|Senegal|Сенегал|Senegal;cm|Kamerun|Камерун|Cameroon;ve|Venesuela|Венесуэла|Venezuela;uy|Urugvay|Уругвай|Uruguay;py|Paragvay|Парагвай|Paraguay;bo|Boliviya|Боливия|Bolivia;ec|Ekvador|Эквадор|Ecuador;jm|Yamayka|Ямайка|Jamaica;pa|Panama|Панама|Panama;cr|Kosta-Rika|Коста-Рика|Costa Rica;va|Vatikan|Ватикан|Vatican City;ps|Falastin|Палестина|Palestine;mv|Maldiv orollari|Мальдивы|Maldives',
+  'ad|Andorra|Андорра|Andorra;li|Lixtenshteyn|Лихтенштейн|Liechtenstein;sm|San-Marino|Сан-Марино|San Marino;bt|Butan|Бутан|Bhutan;bn|Bruney|Бруней|Brunei;tl|Sharqiy Timor|Восточный Тимор|Timor-Leste;sd|Sudan|Судан|Sudan;ss|Janubiy Sudan|Южный Судан|South Sudan;so|Somali|Сомали|Somalia;tz|Tanzaniya|Танзания|Tanzania;ug|Uganda|Уганда|Uganda;rw|Ruanda|Руанда|Rwanda;ci|Kot-d’Ivuar|Кот-д’Ивуар|Côte d’Ivoire;ml|Mali|Мали|Mali;ne|Niger|Нигер|Niger;td|Chad|Чад|Chad;ao|Angola|Ангола|Angola;mz|Mozambik|Мозамбик|Mozambique;zm|Zambiya|Замбия|Zambia;zw|Zimbabve|Зимбабве|Zimbabwe;mg|Madagaskar|Мадагаскар|Madagascar;na|Namibiya|Намибия|Namibia;bw|Botsvana|Ботсвана|Botswana;cd|Kongo DR|ДР Конго|DR Congo;cg|Kongo Respublikasi|Республика Конго|Republic of the Congo;gt|Gvatemala|Гватемала|Guatemala;hn|Gonduras|Гондурас|Honduras;sv|Salvador|Сальвадор|El Salvador;ni|Nikaragua|Никарагуа|Nicaragua;do|Dominikan Respublikasi|Доминиканская Республика|Dominican Republic;ht|Gaiti|Гаити|Haiti;bs|Bagama orollari|Багамы|Bahamas;tt|Trinidad va Tobago|Тринидад и Тобаго|Trinidad and Tobago;fj|Fiji|Фиджи|Fiji;pg|Papua-Yangi Gvineya|Папуа — Новая Гвинея|Papua New Guinea;mr|Mavritaniya|Мавритания|Mauritania;bf|Burkina-Faso|Буркина-Фасо|Burkina Faso;gn|Gvineya|Гвинея|Guinea;lr|Liberiya|Либерия|Liberia',
+  'ag|Antigua va Barbuda|Антигуа и Барбуда|Antigua and Barbuda;bb|Barbados|Барбадос|Barbados;bz|Beliz|Белиз|Belize;bj|Benin|Бенин|Benin;bi|Burundi|Бурунди|Burundi;cv|Kabo-Verde|Кабо-Верде|Cape Verde;cf|Markaziy Afrika Respublikasi|ЦАР|Central African Republic;km|Komor orollari|Коморы|Comoros;dj|Jibuti|Джибути|Djibouti;dm|Dominika|Доминика|Dominica;gq|Ekvatorial Gvineya|Экваториальная Гвинея|Equatorial Guinea;er|Eritreya|Эритрея|Eritrea;sz|Esvatini|Эсватини|Eswatini;ga|Gabon|Габон|Gabon;gm|Gambiya|Гамбия|Gambia;gd|Grenada|Гренада|Grenada;gw|Gvineya-Bisau|Гвинея-Бисау|Guinea-Bissau;gy|Gayana|Гайана|Guyana;ki|Kiribati|Кирибати|Kiribati;ls|Lesoto|Лесото|Lesotho;mw|Malavi|Малави|Malawi;mh|Marshall orollari|Маршалловы Острова|Marshall Islands;mu|Mavrikiy|Маврикий|Mauritius;fm|Mikroneziya|Микронезия|Micronesia;nr|Nauru|Науру|Nauru;pw|Palau|Палау|Palau;kn|Sent-Kits va Nevis|Сент-Китс и Невис|Saint Kitts and Nevis;lc|Sent-Lyusiya|Сент-Люсия|Saint Lucia;vc|Sent-Vinsent va Grenadinlar|Сент-Винсент и Гренадины|Saint Vincent and the Grenadines;ws|Samoa|Самоа|Samoa;st|San-Tome va Prinsipi|Сан-Томе и Принсипи|São Tomé and Príncipe;sc|Seyshel orollari|Сейшельские Острова|Seychelles;sl|Syerra-Leone|Сьерра-Леоне|Sierra Leone;sb|Solomon orollari|Соломоновы Острова|Solomon Islands;sr|Surinam|Суринам|Suriname;tg|Togo|Того|Togo;to|Tonga|Тонга|Tonga;tv|Tuvalu|Тувалу|Tuvalu;vu|Vanuatu|Вануату|Vanuatu'
+];
+var FLAGS = FLAGS_RAW.map(function (tier) {
+  return tier.split(';').map(function (row) { var p = row.split('|'); return { code: p[0], uz: p[1], ru: p[2], en: p[3] }; });
+});
+// Flags that cannot be told apart at this size must never be offered side by side.
+var FLAG_TWINS = [['ro', 'td'], ['id', 'mc'], ['nl', 'lu']];
+function flagTwins(a, b) {
+  return FLAG_TWINS.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); });
+}
+// Levels 1-5: see the flag, pick the country. Levels 6-10: read the country, pick the flag.
+function makeFlag(level, rng, lang) {
+  if (!FLAGS[0][0][lang]) lang = 'uz';
+  var tier = FLAGS[(level - 1) % 5];
+  var row = tier[rndInt(rng, 0, tier.length - 1)];
+  var rows = [row], guard = 0;
+  while (rows.length < 4 && guard < 300) {
+    guard++;
+    var other = tier[rndInt(rng, 0, tier.length - 1)];
+    if (rows.indexOf(other) === -1 && !rows.some(function (r) { return flagTwins(r.code, other.code); })) rows.push(other);
+  }
+  if (level > 5) return { text: row[lang], answer: row.code, answerText: row[lang], options: rows.map(function (r) { return r.code; }), flagOptions: true };
+  return { text: '', flag: row.code, answer: row[lang], options: rows.map(function (r) { return r[lang]; }) };
+}
+
+
 // ---------- Ranking: ready-made nicknames and weekly points ----------
 var NICK_A = ['Tez', 'Zukko', 'Dono', 'Chaqqon', 'Botir', 'Quvnoq', 'Ziyrak', 'Epchil', 'Tirishqoq', 'Bilimdon', 'Mohir', 'Sergak'];
 var NICK_B = ['Burgut', 'Lochin', 'Sher', 'Yo’lbars', 'Bo’ri', 'Tulki', 'Delfin', 'Qoplon', 'Laylak', 'Bulbul', 'Kiyik', 'Ayiq', 'Qaldirg’och', 'Tuya'];
@@ -272,7 +306,7 @@ function weekPoints(history, today) {
   return sum;
 }
 
-var GAMES = ['hisob', 'mantiq', 'xotira', 'soz', 'til_uz', 'til_ru', 'til_en'];
+var GAMES = ['hisob', 'mantiq', 'xotira', 'soz', 'bayroq', 'til_uz', 'til_ru', 'til_en'];
 // One entry point for every game. Options and answer are returned as strings.
 function genFor(game, level, rng, lang) {
   rng = rng || Math.random;
@@ -288,6 +322,7 @@ function genFor(game, level, rng, lang) {
     var n = 1; while (set.length < 4) { if (set.indexOf(p.answer + n) === -1) set.push(p.answer + n); n++; }
     q = { text: p.text, answer: String(p.answer), options: set.map(String) };
   } else if (game === 'xotira') { q = makeMemory(lv, rng); }
+  else if (game === 'bayroq') { q = makeFlag(lv, rng, lang); }
   else if (game.indexOf('til_') === 0) { q = makeVocab(game, lv, rng, lang); }
   else { q = makeWord(lv, rng, lang); }
   for (i = q.options.length - 1; i > 0; i--) { j = rndInt(rng, 0, i); t = q.options[i]; q.options[i] = q.options[j]; q.options[j] = t; }
@@ -296,4 +331,4 @@ function genFor(game, level, rng, lang) {
 }
 function forGame(history, game) { return history.filter(function (s) { return (s.game || 'hisob') === game; }); }
 
-if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, nickFor: nickFor, weekStart: weekStart, dayPoints: dayPoints, weekPoints: weekPoints, VOCAB: VOCAB, LANG_GAMES: LANG_GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };
+if (typeof module !== 'undefined') module.exports = { genQuestion: genQuestion, genFor: genFor, GAMES: GAMES, nickFor: nickFor, weekStart: weekStart, dayPoints: dayPoints, weekPoints: weekPoints, FLAGS: FLAGS, FLAG_TWINS: FLAG_TWINS, VOCAB: VOCAB, LANG_GAMES: LANG_GAMES, WORDS: WORDS, WORDLISTS: WORDLISTS, BUCKETS_BY_LANG: BUCKETS_BY_LANG, wordTokens: wordTokens, wordKey: wordKey, WORD_BUCKETS: WORD_BUCKETS, memoryLength: memoryLength, forGame: forGame, nextLevel: nextLevel, streakDays: streakDays, summarize: summarize, dayKey: dayKey, shiftDay: shiftDay };

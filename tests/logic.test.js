@@ -64,12 +64,46 @@ for (const game of L.GAMES) {
         const matching = q.options.filter(o => L.wordKey(o) === key);
         assert.strictEqual(matching.length, 1, 'more than one word fits: ' + q.options);
       }
+      if (game === 'bayroq') {
+        const tier = L.FLAGS[(lv - 1) % 5];
+        if (lv <= 5) {
+          const row = tier.find(r => r.code === q.flag);
+          assert.ok(row && row.uz === q.answer && q.text === '', 'flag question ' + q.flag + ' ' + q.answer);
+          assert.ok(q.options.every(o => tier.some(r => r.uz === o)), 'flag options come from the same tier');
+        } else {
+          const row = tier.find(r => r.code === q.answer);
+          assert.ok(row && row.uz === q.text && q.answerText === q.text && q.flagOptions, 'reverse flag question ' + q.text);
+          assert.ok(q.options.every(o => tier.some(r => r.code === o)), 'flag options come from the same tier');
+        }
+      }
       if (game === 'mantiq') {
         assert.ok(/^(\d+, )+\?$/.test(q.text), 'sequence text ' + q.text);
         assert.ok(q.options.every(o => /^\d+$/.test(o)), 'sequence options ' + q.options);
       }
     }
   }
+}
+// flags: 195 countries, each once, named in all three languages, with a picture file for each
+{
+  const fs = require('fs'), path = require('path');
+  const all = L.FLAGS.flat();
+  assert.strictEqual(L.FLAGS.length, 5);
+  assert.strictEqual(all.length, 195);
+  assert.ok(L.FLAGS.every(t => t.length >= 30), 'every tier is big enough to vary');
+  assert.strictEqual(new Set(all.map(r => r.code)).size, 195, 'a country is listed twice');
+  for (const l of ['uz', 'ru', 'en']) {
+    assert.ok(all.every(r => r[l] && r[l].trim() === r[l]), 'missing ' + l + ' name');
+    for (const t of L.FLAGS) assert.strictEqual(new Set(t.map(r => r[l])).size, t.length, 'two countries share a ' + l + ' name');
+  }
+  assert.ok(all.every(r => /^[a-z]{2}$/.test(r.code)));
+  const dir = path.join(__dirname, '../flags');
+  for (const r of all) assert.ok(fs.statSync(path.join(dir, r.code + '.svg')).size > 100, 'no picture for ' + r.code);
+  assert.deepStrictEqual(fs.readdirSync(dir).sort(), all.map(r => r.code + '.svg').sort(), 'stray files in flags/');
+  // look-alike flags are never offered together, whatever tier they are moved to
+  const tierOf = c => L.FLAGS.findIndex(t => t.some(r => r.code === c));
+  for (const [a, b] of L.FLAG_TWINS) assert.ok(tierOf(a) >= 0 && tierOf(b) >= 0 && tierOf(a) !== tierOf(b), 'twins share a tier: ' + a + ' ' + b);
+  assert.strictEqual(L.FLAGS[0][0].code, 'uz');
+  for (const l of ['uz', 'ru', 'en']) { const q = L.genFor('bayroq', 1, undefined, l); assert.ok(L.FLAGS[0].some(r => r[l] === q.answer), 'names follow the interface language'); }
 }
 // sequence rules: spot checks with a fixed generator are in the rules themselves; check a few by hand
 {
@@ -155,4 +189,4 @@ assert.strictEqual(L.weekStart('2027-01-01'), '2026-12-28');
   assert.strictEqual(L.weekPoints(hh, '2026-12-06'), 999);
   assert.strictEqual(L.weekPoints([], '2026-12-09'), 0);
 }
-console.log('OK', n, 'math questions and 80000 new-game questions checked');
+console.log('OK', n, 'math questions and', (L.GAMES.length - 1) * 20000, 'new-game questions checked');
